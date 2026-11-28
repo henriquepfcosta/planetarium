@@ -13,7 +13,7 @@ Toque no relógio para abrir a barra de simulação: tocar/pausar, régua das 24
 
 ## Eclipses, Estrela Polar e anel de horas
 
-- **Eclipses:** o app procura os próximos eclipses do Sol e da Lua a partir das posições calculadas (conferido com o catálogo da NASA para 2026–2027), diz se cada um é visível do seu local e permite simular daqui ou do centro da sombra. Durante a simulação, a Lua cobre o Sol no Imersivo, o céu escurece conforme a cobertura e a sombra aparece no Disco 3D; no eclipse da Lua, ela fica avermelhada.
+- **Eclipses:** o app procura os próximos eclipses do Sol e da Lua a partir das posições calculadas (conferido com o catálogo da NASA para 2026–2027), diz se cada um é visível do seu local e permite simular daqui ou do centro da sombra. Durante a simulação, a Lua cobre o Sol no Imersivo, o céu escurece conforme a cobertura e a sombra aparece no Disco (2D e 3D) e na Terra do Globo, com anéis tracejados marcando a sombra parcial. No Globo aparece também o cone de sombra: o da Lua chegando à Terra no eclipse do Sol e o da Terra alcançando a Lua no eclipse da Lua; nesse caso a Lua fica avermelhada no Imersivo, no Disco e no Globo.
 - **Estrela Polar:** marcada no centro do domo do Disco 3D e no céu do Imersivo; abaixo do horizonte, o app mostra quantos graus.
 - **Anel de horas (inspirado no mapa de Gleason, 1892):** horas solares em algarismos romanos em volta do disco, girando com o Sol (XII dourado = meio-dia); graus de latitude e longitude na grade e escala de distância ao longo dos meridianos. Estilo de mapa “Gleason 1892” gerado por `tools/gleason.py`.
 
@@ -111,7 +111,7 @@ Toque no relógio para abrir a barra de simulação: tocar/pausar, régua das 24
 
 ## Marés
 
-- **Marés** (menu, nos dois modos): calcula a maré astronômica de equilíbrio pelas posições reais da Lua e do Sol. No Disco 3D, o oceano fica azul onde a água se acumula (maré alta) e cor de areia onde baixa, com as duas regiões de maré alta marcadas: sob a Lua e do lado oposto.
+- **Marés** (menu, nos dois modos): calcula a maré astronômica de equilíbrio pelas posições reais da Lua e do Sol. No Disco (2D e 3D) e na Terra do Globo, o oceano fica azul onde a água se acumula (maré alta) e cor de areia onde baixa, com as duas regiões de maré alta marcadas: sob a Lua e do lado oposto.
 - **Tábua de marés:** curva das 24 horas no seu local, horários de maré alta e baixa, aviso de sizígia (marés vivas) e quadratura (marés mortas) e o botão Simular o dia.
 - É o ritmo teórico; no litoral real a altura é maior e os horários atrasam algumas horas conforme o porto.
 
