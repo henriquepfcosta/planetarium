@@ -145,6 +145,8 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 ## Céu noturno realista
 
 - **Mais estrelas:** as estrelas são desenhadas em WebGL como pontos suaves, com a cor de cada uma (índice B−V) e cintilação nas mais brilhantes. Perto do horizonte as fracas somem, como no céu real. Ao dar zoom aparecem estrelas cada vez mais fracas: `estrelas-8.json` (magnitude 6 a 8, carregado logo no início) e `estrelas-12.json` (8 a 12, carregado só no zoom).
+- **Via Láctea de foto:** um mapa fotográfico do céu inteiro (sem as estrelas, que vêm do catálogo), na posição certa entre as estrelas. Fica mais forte no céu escuro e quase some na cidade; perto do horizonte enfraquece.
+- **Paisagem de foto** (menu, Céu; ligada por padrão): um campo com árvores, em foto 360°. De dia aparece com as cores da foto; no crepúsculo escurece e à noite vira silhueta, um pouco iluminada pela Lua. Com "Chão com o mapa", a foto cobre só o horizonte e o mapa de satélite continua por baixo. No Mirante (acima de 50 m) a paisagem some, como antes.
 - **Céu noturno** (menu, Céu): escuro, rural, subúrbio ou cidade. Muda a magnitude limite (7,3 · 6,7 · 5,8 · 4,8), a cor do céu à noite (na cidade, o brilho alaranjado no horizonte) e a força da Via Láctea. Fica salvo no aparelho.
 
 ## Dados e créditos
@@ -161,4 +163,6 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 - Distâncias das estrelas: valores aproximados do catálogo Hipparcos/Gaia, arredondados.
 - Sol: algoritmo da NOAA. Lua: método simplificado de Paul Schlyter.
 - `sky.json` é gerado a partir de `d3-celestial/data` (estrelas até magnitude 6).
+- Via Láctea (`ceu/via-lactea.jpg`): textura "Stars + Milky Way" do [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, baseada em imagens do ESO/NASA), com as estrelas retiradas e reprojetada para coordenadas equatoriais (`tools/via_lactea.py`).
+- Paisagem (`ceu/paisagem-campo.webp`): HDRI "Spruit Sunrise" de Greg Zaal, [Poly Haven](https://polyhaven.com/a/spruit_sunrise) (CC0), com o céu recortado e as torres de energia trocadas por árvores do mesmo campo (`tools/paisagem_foto.py`).
 - `estrelas-8.json` e `estrelas-12.json` vêm de `d3-celestial/data/stars.14.json` (Hipparcos), em registros de 8 bytes: vetor unitário (3 × int16), magnitude ((m − 1,5) × 10, int8) e B−V (× 50, int8), gravados em base64 (gerados por `tools/estrelas_bin.py`).
