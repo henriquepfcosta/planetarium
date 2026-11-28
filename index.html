@@ -415,7 +415,7 @@ fetch("sky.json").then(r=>r.json()).then(d=>{const n=d.s.length/4;CAT.v=new Floa
  CAT.mw=d.mw.map(([lvl,r])=>{const a=[];for(let k=0;k<r.length;k+=2)a.push(eqv(r[k],r[k+1]));return{lvl,a}});CAT.ready=true})
  .catch(()=>toast("Não foi possível carregar o catálogo de estrelas."));
 // ---------- Estrelas em WebGL (céu Imersivo) ----------
-// Base (sky.json, até mag 6) + catálogo Hipparcos em camadas: estrelas-8.bin (mag 6–8) e estrelas-12.bin (mag 8–12, só com zoom).
+// Base (sky.json, até mag 6) + catálogo Hipparcos em camadas: estrelas-8.json (mag 6–8) e estrelas-12.json (mag 8–12, só com zoom), com os registros binários em base64.
 // Registro de 8 bytes: vetor unitário (3×int16), magnitude ((m−1,5)·10, int8) e índice de cor B−V (·50, int8).
 const SG={ok:null,gl:null,cv:null,P:null,B:[],N:[],raw:[null,null,null],req:[false,false,false]};
 const VS_SG=`attribute vec3 aQ;attribute vec2 aMB;uniform vec3 uR,uU,uF,uUp;uniform vec3 uK;uniform float uLim,uZs,uPx,uLand,uT;varying vec3 vC;varying float vA;
@@ -437,7 +437,7 @@ function sgInit(){if(SG.ok!==null)return SG.ok;try{const c=document.createElemen
   SG.P={p,u,aQ:gl.getAttribLocation(p,"aQ"),aMB:gl.getAttribLocation(p,"aMB")};SG.gl=gl;SG.cv=c;SG.ok=true}catch(e){console.warn("estrelas WebGL",e);SG.ok=false}return SG.ok}
 // catálogo base no mesmo formato binário
 function sgBase(){const n=CAT.n,b=new ArrayBuffer(n*8),dv=new DataView(b);for(let i=0;i<n;i++){for(let k=0;k<3;k++)dv.setInt16(i*8+k*2,Math.round(CAT.v[i*3+k]*32767),true);dv.setInt8(i*8+6,clamp(Math.round((CAT.mag[i]-1.5)*10),-127,127));dv.setInt8(i*8+7,clamp(Math.round(clamp(CAT.bv[i],-0.5,2.5)*50),-127,127))}return b}
-function sgLoad(k){if(SG.req[k])return;SG.req[k]=true;fetch(k===1?"estrelas-8.bin":"estrelas-12.bin").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{SG.raw[k]=b}).catch(()=>{SG.req[k]=false})}
+function sgLoad(k){if(SG.req[k])return;SG.req[k]=true;fetch(k===1?"estrelas-8.json":"estrelas-12.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const t=atob(j.b64),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);SG.raw[k]=u.buffer}).catch(()=>{SG.req[k]=false})}
 function sgDraw(C,upE,lim,zs,tnow){if(!CAT.ready||!sgInit())return false;const gl=SG.gl,P=SG.P;
  if(!SG.raw[0])SG.raw[0]=sgBase();sgLoad(1);if(lim>7.9)sgLoad(2);
  for(let k=0;k<3;k++)if(SG.raw[k]&&!SG.B[k]){SG.B[k]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,SG.B[k]);gl.bufferData(gl.ARRAY_BUFFER,SG.raw[k],gl.STATIC_DRAW);SG.N[k]=SG.raw[k].byteLength/8}

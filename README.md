@@ -144,7 +144,7 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 
 ## Céu noturno realista
 
-- **Mais estrelas:** as estrelas são desenhadas em WebGL como pontos suaves, com a cor de cada uma (índice B−V) e cintilação nas mais brilhantes. Perto do horizonte as fracas somem, como no céu real. Ao dar zoom aparecem estrelas cada vez mais fracas: `estrelas-8.bin` (magnitude 6 a 8, carregado logo no início) e `estrelas-12.bin` (8 a 12, carregado só no zoom).
+- **Mais estrelas:** as estrelas são desenhadas em WebGL como pontos suaves, com a cor de cada uma (índice B−V) e cintilação nas mais brilhantes. Perto do horizonte as fracas somem, como no céu real. Ao dar zoom aparecem estrelas cada vez mais fracas: `estrelas-8.json` (magnitude 6 a 8, carregado logo no início) e `estrelas-12.json` (8 a 12, carregado só no zoom).
 - **Céu noturno** (menu, Céu): escuro, rural, subúrbio ou cidade. Muda a magnitude limite (7,3 · 6,7 · 5,8 · 4,8), a cor do céu à noite (na cidade, o brilho alaranjado no horizonte) e a força da Via Láctea. Fica salvo no aparelho.
 
 ## Dados e créditos
@@ -161,4 +161,4 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 - Distâncias das estrelas: valores aproximados do catálogo Hipparcos/Gaia, arredondados.
 - Sol: algoritmo da NOAA. Lua: método simplificado de Paul Schlyter.
 - `sky.json` é gerado a partir de `d3-celestial/data` (estrelas até magnitude 6).
-- `estrelas-8.bin` e `estrelas-12.bin` vêm de `d3-celestial/data/stars.14.json` (Hipparcos), em registros de 8 bytes: vetor unitário (3 × int16), magnitude ((m − 1,5) × 10, int8) e B−V (× 50, int8).
+- `estrelas-8.json` e `estrelas-12.json` vêm de `d3-celestial/data/stars.14.json` (Hipparcos), em registros de 8 bytes: vetor unitário (3 × int16), magnitude ((m − 1,5) × 10, int8) e B−V (× 50, int8), gravados em base64 (gerados por `tools/estrelas_bin.py`).
