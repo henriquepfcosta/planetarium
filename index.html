@@ -144,7 +144,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome div{max-width:420px;display:grid;gap:14px;text-align:center}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
-.toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translateX(-50%);background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;max-width:min(92vw,460px);text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast{position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;width:max-content;max-width:min(86vw,420px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 @media (orientation:landscape) and (max-height:560px){
  .sim .chips button{min-height:28px;font-size:11.5px}
@@ -341,7 +341,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.11.28-46</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.11.28-47</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -984,7 +984,7 @@ function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Ma
  $("bPlay").textContent=st.play?"Pausar":"Rodar";document.querySelectorAll("[data-sp]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.sp===st.speed&&st.play&&!st.year));
  $("bRot").setAttribute("aria-pressed",innerWidth>innerHeight);$("bHome").hidden=!away();$("bHome").textContent=`Voltar para ${st.home.name}`;const on=!!(st.sensors&&sens.got);$("bSens").setAttribute("aria-pressed",on);$("bRecal").hidden=!on||st.mode!=="sky";$("sensTag").hidden=!on;$("bComp").classList.toggle("on",on);$("hVal").textContent=st.H.toLocaleString("pt-BR")+" km";
  if(document.activeElement!==$("dt"))$("dt").value=toLocalInput(d)}
-let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4200)}
+let toastT;function toast(m){const t=$("toast");if(t.parentNode!==document.body||t.nextElementSibling)document.body.appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4200)}
 // ---------- Sensores e GPS ----------
 // O giroscópio (orientação relativa) é suave; a bússola é ruidosa e salta quando o celular fica em pé.
 // Por isso o movimento vem só do giroscópio, e a bússola apenas corrige o norte, devagar e ignorando saltos.
