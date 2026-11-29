@@ -343,7 +343,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.11.28-50</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.11.29-52</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -623,13 +623,19 @@ function drawSun(x,y,r,alt){const low=clamp(1-alt/8,0,1),core=`rgb(255,${Math.ro
  ctx.fillStyle=core;ctx.beginPath();ctx.ellipse(x,y,r,r*(1-0.14*low),0,0,7);ctx.fill()}
 const MARIA=[[-.32,-.32,.27],[.12,-.38,.16],[.3,-.08,.18],[.6,-.22,.1],[-.55,.05,.3],[-.12,.33,.16],[.48,.2,.11],[.02,.08,.1]];
 const MOON_IMG=new Image();MOON_IMG.decoding="async";MOON_IMG.src="terra/lua.webp";
-function drawMoon(x,y,r,ph,sunP,south,red=0,noGlow=false){if(!noGlow)glow(x,y,r*6,`rgba(215,228,240,${(0.06+0.22*ph.k)*(1-red)})`);ctx.save();ctx.translate(x,y);
- if(MOON_IMG.complete&&MOON_IMG.naturalWidth){ctx.save();if(south)ctx.rotate(Math.PI);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(MOON_IMG,-r,-r,2*r,2*r);ctx.restore()}
- else{const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,"#f6f4ec");g.addColorStop(1,"#cdc8be");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();
- ctx.save();ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.clip();if(south)ctx.rotate(Math.PI);ctx.fillStyle="rgba(118,116,110,.42)";for(const[mx,my,mr]of MARIA){ctx.beginPath();ctx.ellipse(mx*r,my*r,mr*r,mr*r*0.85,mx,0,7);ctx.fill()}ctx.restore()}
- let ang=0;if(sunP)ang=sunP.ok?Math.atan2(-(sunP.sy-y),sunP.sx-x):Math.atan2(sunP.y,sunP.x);ctx.rotate(-ang+Math.PI);
- const k=1-ph.k,R1=r*1.02,ex=R1*Math.abs(1-2*k);ctx.fillStyle=noGlow?"rgba(16,22,34,.8)":"rgba(12,16,22,.9)";ctx.beginPath();ctx.arc(0,0,R1,-Math.PI/2,Math.PI/2);ctx.ellipse(0,0,ex,R1,0,Math.PI/2,-Math.PI/2,k<0.5);ctx.fill();ctx.restore();
- if(red>0){ctx.save();ctx.globalCompositeOperation="multiply";ctx.fillStyle=`rgba(${Math.round(255-60*red)},${Math.round(255-190*red)},${Math.round(255-215*red)},1)`;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.restore()}}
+// Lua: desenhada numa tela à parte; a parte escura é recortada (fica transparente, mostrando o céu atrás), sem disco preto
+const MOONC=document.createElement("canvas");
+function drawMoon(x,y,r,ph,sunP,south,red=0,noGlow=false){if(!noGlow)glow(x,y,r*6,`rgba(215,228,240,${(0.06+0.22*ph.k)*(1-red)})`);
+ const sc=Math.max(1,Math.min(3,dpr)),S=Math.max(8,Math.ceil((r*2.1)*sc)+2),m=MOONC.getContext("2d");if(MOONC.width!==S||MOONC.height!==S){MOONC.width=S;MOONC.height=S}else m.clearRect(0,0,S,S);
+ m.setTransform(sc,0,0,sc,S/2,S/2);m.globalCompositeOperation="source-over";
+ if(MOON_IMG.complete&&MOON_IMG.naturalWidth){m.save();if(south)m.rotate(Math.PI);m.imageSmoothingEnabled=true;m.imageSmoothingQuality="high";m.drawImage(MOON_IMG,-r,-r,2*r,2*r);m.restore()}
+ else{const g=m.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r);g.addColorStop(0,"#f6f4ec");g.addColorStop(1,"#cdc8be");m.fillStyle=g;m.beginPath();m.arc(0,0,r,0,7);m.fill();
+  m.save();m.beginPath();m.arc(0,0,r,0,7);m.clip();if(south)m.rotate(Math.PI);m.fillStyle="rgba(118,116,110,.42)";for(const[mx,my,mr]of MARIA){m.beginPath();m.ellipse(mx*r,my*r,mr*r,mr*r*0.85,mx,0,7);m.fill()}m.restore()}
+ if(red>0){m.globalCompositeOperation="multiply";m.fillStyle=`rgb(${Math.round(255-60*red)},${Math.round(255-190*red)},${Math.round(255-215*red)})`;m.beginPath();m.arc(0,0,r,0,7);m.fill()}
+ // sombra: recorta a parte não iluminada (deixa só um fantasma de 6%, a luz cinérea)
+ let ang=0;if(sunP)ang=sunP.ok?Math.atan2(-(sunP.sy-y),sunP.sx-x):Math.atan2(sunP.y,sunP.x);m.rotate(-ang+Math.PI);
+ const k=1-ph.k,R1=r*1.04,ex=R1*Math.abs(1-2*k);m.globalCompositeOperation="destination-out";m.fillStyle="rgba(0,0,0,.94)";m.beginPath();m.arc(0,0,R1,-Math.PI/2,Math.PI/2);m.ellipse(0,0,ex,R1,0,Math.PI/2,-Math.PI/2,k<0.5);m.fill();m.globalCompositeOperation="source-over";
+ ctx.drawImage(MOONC,x-S/(2*sc),y-S/(2*sc),S/sc,S/sc)}
 function draw(o){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;const SA=o.sun.alt-22*(o.ecl||0)**3,sc=skyCols(SA),gr=Math.hypot(cam.r[2],cam.u[2])/F,tnow=performance.now();
  // céu
@@ -1156,7 +1162,7 @@ document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>{st.speed=+b.dat
 $("bBack").onclick=()=>{st.t-=36e5;trClear()};$("bFwd").onclick=()=>{st.t+=36e5;trClear()};$("bNow").onclick=()=>{st.t=Date.now();st.speed=1;st.year=false;st.play=true;trClear()};
 $("bPlay").onclick=()=>{st.play=!st.play};
 const tog=(id,k)=>{$(id).onclick=()=>{st.L[k]=!st.L[k];$(id).setAttribute("aria-pressed",st.L[k])}};tog("lObs","obs");tog("lModel","model");tog("lLines","lines");tog("lGrid","grid");tog("lArt","art");tog("lLand","land");$("lFoto").onclick=()=>{st.L.foto=!st.L.foto;$("lFoto").setAttribute("aria-pressed",st.L.foto);try{localStorage.setItem("planetarium-paisfoto",st.L.foto?"1":"0")}catch(e){}};try{if(localStorage.getItem("planetarium-paisfoto")==="0"){st.L.foto=false;$("lFoto").setAttribute("aria-pressed","false")}}catch(e){}tog("lSat","sat");tog("lPolar","polar");tog("dAguas","aguas");tog("gEt","et");tog("gEo","eo");tog("gCons","gcons");tog("gName","gname");$("dRing").onclick=()=>{dv.ring=!dv.ring;$("dRing").setAttribute("aria-pressed",dv.ring)};
-function moonIcon(o){const c=$("mIcon").getContext("2d"),c0=ctx,south=st.obs.lat<0;ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,132,132);c.fillStyle="#1a2434";c.beginPath();c.arc(66,66,60,0,7);c.fill();drawMoon(66,66,60,o.ph,{ok:true,sx:66+(o.ph.wax?1:-1)*(south?-1:1)*400,sy:66},south,o.lun,true);c.strokeStyle="rgba(225,233,248,.5)";c.lineWidth=2.5;c.beginPath();c.arc(66,66,62,0,7);c.stroke();ctx=c0;
+function moonIcon(o){const c=$("mIcon").getContext("2d"),c0=ctx,south=st.obs.lat<0;ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,132,132);drawMoon(66,66,60,o.ph,{ok:true,sx:66+(o.ph.wax?1:-1)*(south?-1:1)*400,sy:66},south,o.lun,true);c.strokeStyle="rgba(225,233,248,.5)";c.lineWidth=2.5;c.beginPath();c.arc(66,66,62,0,7);c.stroke();ctx=c0;
  const ph=o.ph.n==="Nova"?"Lua nova":o.ph.n==="Cheia"?"Lua cheia":o.ph.n.startsWith("Quarto")?o.ph.n:"Lua "+o.ph.n.toLowerCase(),tx=`${ph} · ${Math.round(o.ph.k*100)}%`;if($("mPh").textContent!==tx)$("mPh").textContent=tx;
  const w=wxAt(st.t),day=o.sun.alt>-0.8,ic=c=>c==null?"":c>=95?"⛈️":c>=61&&c<=67||c>=80&&c<=82?"🌧️":c>=51&&c<=57?"🌦️":c>=45&&c<=48?"🌫️":c===3?"☁️":c===2?(day?"⛅":"☁️"):day?"☀️":"🌙";
  const wt=!w?(st.L.wx?(WX.loading?"Tempo: buscando…":"Tempo: sem dados agora"):"Tempo · nuvens ✕"):`${ic(w.wc)} ${nf(w.tp,0)} °C, ${WXC(w.wc).replace("parcialmente","parc.").replace("predominantemente limpo","quase limpo")} · nuvens ${st.L.wx?"✓":"✕"}`;
