@@ -2,7 +2,7 @@
 
 O céu ao vivo em duas visões:
 
-- **Céu (imersivo):** o céu visto do chão, guiado pelo GPS, pelo giroscópio e pela bússola do celular. Mostra cerca de 5.000 estrelas visíveis a olho nu, as 88 constelações com nomes em português e desenhos, a Via Láctea, o Sol, a Lua com a fase e os planetas, sobre uma paisagem com colinas e árvores.
+- **Céu (imersivo):** o céu visto do chão, guiado pelo GPS, pelo giroscópio e pela bússola do celular. Mostra as estrelas do catálogo Hipparcos (cerca de 118 mil, até a magnitude 12: as visíveis a olho nu de início e as mais fracas ao dar zoom), as 88 constelações com nomes em português e desenhos, a Via Láctea, o Sol, a Lua com a fase e os planetas, sobre uma paisagem com colinas e árvores.
 - **Disco 3D (de fora):** o disco com o Polo Norte no centro e o sul na borda, com foto de satélite real, dia e noite projetados com as luzes das cidades, o Sol, a Lua, os planetas, os satélites e o firmamento girando no domo. Câmera livre: girar, inclinar, aproximar e mover.
 
 Nas duas visões aparecem juntos o **céu observado** (posições calculadas por efemérides) e o **modelo do disco** (onde um Sol e uma Lua locais, na altura escolhida, apareceriam do ponto do observador), para comparar no campo.
@@ -142,6 +142,13 @@ Ao abrir, o app usa o GPS (se a permissão já foi dada) e mostra o nome da cida
 
 No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona offline depois da primeira visita).
 
+## Céu noturno realista
+
+- **Mais estrelas:** as estrelas são desenhadas em WebGL como pontos suaves, com a cor de cada uma (índice B−V) e cintilação nas mais brilhantes. Perto do horizonte as fracas somem, como no céu real. Ao dar zoom aparecem estrelas cada vez mais fracas: `estrelas-8.json` (magnitude 6 a 8, carregado logo no início) e `estrelas-12.json` (8 a 12, carregado só no zoom).
+- **Via Láctea de foto:** um mapa fotográfico do céu inteiro (sem as estrelas, que vêm do catálogo), na posição certa entre as estrelas. Fica mais forte no céu escuro e quase some na cidade; perto do horizonte enfraquece.
+- **Paisagem de foto** (menu, Céu; ligada por padrão): um campo com árvores, em foto 360°. De dia aparece com as cores da foto; no crepúsculo escurece e à noite vira silhueta, um pouco iluminada pela Lua. Com "Chão com o mapa", a foto cobre só o horizonte e o mapa de satélite continua por baixo. No Mirante (acima de 50 m) a paisagem some, como antes.
+- **Céu noturno** (menu, Céu): escuro, rural, subúrbio ou cidade. Muda a magnitude limite (7,3 · 6,7 · 5,8 · 4,8), a cor do céu à noite (na cidade, o brilho alaranjado no horizonte) e a força da Via Láctea. Fica salvo no aparelho.
+
 ## Dados e créditos
 
 - Estrelas, constelações, Via Láctea e elementos orbitais: [d3-celestial](https://github.com/ofrohn/d3-celestial) de Olaf Frohn (licença BSD-3), com base no catálogo Hipparcos e nos elementos keplerianos aproximados do JPL.
@@ -156,3 +163,6 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 - Distâncias das estrelas: valores aproximados do catálogo Hipparcos/Gaia, arredondados.
 - Sol: algoritmo da NOAA. Lua: método simplificado de Paul Schlyter.
 - `sky.json` é gerado a partir de `d3-celestial/data` (estrelas até magnitude 6).
+- Via Láctea (`ceu/via-lactea.jpg`): textura "Stars + Milky Way" do [Solar System Scope](https://www.solarsystemscope.com/textures/) (CC BY 4.0, baseada em imagens do ESO/NASA), com as estrelas retiradas e reprojetada para coordenadas equatoriais (`tools/via_lactea.py`).
+- Paisagem (`ceu/paisagem-campo.webp`): HDRI "Spruit Sunrise" de Greg Zaal, [Poly Haven](https://polyhaven.com/a/spruit_sunrise) (CC0), com o céu recortado e as torres de energia trocadas por árvores do mesmo campo (`tools/paisagem_foto.py`).
+- `estrelas-8.json` e `estrelas-12.json` vêm de `d3-celestial/data/stars.14.json` (Hipparcos), em registros de 8 bytes: vetor unitário (3 × int16), magnitude ((m − 1,5) × 10, int8) e B−V (× 50, int8), gravados em base64 (gerados por `tools/estrelas_bin.py`).
