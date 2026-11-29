@@ -14,7 +14,8 @@ Toque no relógio para abrir a barra de simulação: tocar/pausar, régua das 24
 ## Eclipses, Estrela Polar e anel de horas
 
 - **Eclipses:** o app procura os próximos eclipses do Sol e da Lua a partir das posições calculadas (conferido com o catálogo da NASA para 2026–2027), diz se cada um é visível do seu local e permite simular daqui ou do centro da sombra. Durante a simulação, a Lua cobre o Sol no Imersivo, o céu escurece conforme a cobertura e a sombra aparece no Disco (2D e 3D) e na Terra do Globo, com anéis tracejados marcando a sombra parcial. No Globo aparece também o cone de sombra: o da Lua chegando à Terra no eclipse do Sol e o da Terra alcançando a Lua no eclipse da Lua; nesse caso a Lua fica avermelhada no Imersivo, no Disco e no Globo.
-- **Estrela Polar:** marcada no centro do domo do Disco 3D e no céu do Imersivo; abaixo do horizonte, o app mostra quantos graus.
+- **Estrelas no Disco:** as estrelas e as constelações ficam numa camada plana na mesma altura do Sol e da Lua, cada uma sobre o ponto do disco abaixo dela (no Disco 2D e 3D, no Mergulho e na Criação). O domo fica acima, como teto. A comparação da altura da Polaris usa essa mesma camada.
+- **Estrela Polar:** marcada no centro do Disco 3D, na camada das estrelas, e no céu do Imersivo; abaixo do horizonte, o app mostra quantos graus.
 - **Anel de horas (inspirado no mapa de Gleason, 1892):** horas solares em algarismos romanos em volta do disco, girando com o Sol (XII dourado = meio-dia); graus de latitude e longitude na grade e escala de distância ao longo dos meridianos. Estilo de mapa “Gleason 1892” gerado por `tools/gleason.py`.
 
 ## Dois modelos: Disco e Globo
@@ -51,8 +52,8 @@ Toque no relógio para abrir a barra de simulação: tocar/pausar, régua das 24
 ## Mergulho: do disco ao chão
 
 - **Ícone do canto superior direito:** troca entre o Imersivo e o Disco 3D com a viagem animada (subida ou descida, cerca de 5 s). Tocando de novo durante a viagem, ela inverte o sentido.
-- **Pinça no disco** além do zoom máximo (ou **Descer até meu local**, no menu do disco): a câmera desce pelo domo até o seu local, em 3D (WebGL). Acima do domo você vê o disco e as constelações; sob o domo, o mapa em perspectiva embaixo, o domo com as estrelas em cima e o Sol e a Lua do modelo a 5.000 km.
-- Perto do chão, as estrelas, o Sol e a Lua deslizam das posições do domo (modelo) para as posições observadas; o painel lateral mostra a altitude e qual céu está sendo mostrado.
+- **Pinça no disco** além do zoom máximo (ou **Descer até meu local**, no menu do disco): a câmera desce pelo domo até o seu local, em 3D (WebGL). Acima do domo você vê o disco e as constelações; sob o domo, o mapa em perspectiva embaixo e, em cima, o Sol, a Lua e as estrelas do modelo, todos na mesma altura (5.000 km).
+- Perto do chão, as estrelas, o Sol e a Lua deslizam das posições do modelo para as posições observadas; o painel lateral mostra a altitude e qual céu está sendo mostrado.
 - A descida é um movimento único: a câmera 3D começa exatamente na vista do disco e, perto do chão, a imagem já se torna a do Imersivo, sem corte.
 - Abaixo de 2 m você pousa no Imersivo; pinça para fora no Imersivo (ou **Subir até o disco**) faz o caminho inverso. Botões ▲ ▼, **Pousar** e **Disco** no painel lateral.
 - Com as nuvens ligadas, a camada de nuvens prevista aparece vista de cima e você atravessa a neblina por volta de 2 km.

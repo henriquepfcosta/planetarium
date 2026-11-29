@@ -26,7 +26,7 @@ Experiência separada do Planetarium que desmonta o Disco 3D do app (o mesmo map
 | 2 | 1:6–8 | O firmamento (*raqia*) sobe do meio das águas e leva as águas de cima; ficam as águas de baixo; o firmamento é chamado Céu |
 | 3 | 1:9–10 | As águas se ajuntam, aparece a porção seca; Terra e Mares; borda de gelo |
 | 3 | 1:11–13 | A terra seca ganha vegetação (do tom seco ao verde) |
-| 4 | 1:14–19 | Os luminares descem do alto do firmamento aos seus caminhos; as estrelas acendem no domo; a luz passa a seguir o luminar maior; aparecem os sinais: anel de horas (dias), trópicos (estações) |
+| 4 | 1:14–19 | Os luminares descem do alto do firmamento aos seus caminhos; as estrelas acendem na mesma altura dos luminares; a luz passa a seguir o luminar maior; aparecem os sinais: anel de horas (dias), trópicos (estações) |
 | 5 | 1:20–23 | Seres das águas e aves pela face do firmamento |
 | 6 | 1:24–31 | Animais da terra; homem e mulher, em silhuetas simples |
 | 7 | 2:1–3 | Descanso; botão para o disco ao vivo |
