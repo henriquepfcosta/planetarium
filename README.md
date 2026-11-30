@@ -142,6 +142,13 @@ Ao abrir, o app usa o GPS (se a permissão já foi dada) e mostra o nome da cida
 
 No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona offline depois da primeira visita).
 
+## Página de apresentação, cadastro e visitas
+
+- **`index.html`** é a página de apresentação (o que o link da bio abre): recursos, como adicionar à tela de início e o formulário opcional de novidades (nome + e-mail, com consentimento). O app em si fica em **`app.html`**; quem já tem o app na tela de início continua abrindo direto o app.
+- **`privacidade.html`**: política de privacidade (LGPD).
+- **`config.js`**: endereço do formulário (Google Planilhas via Apps Script) e código do contador de visitas GoatCounter (sem cookies). Vazio = desligado. Passo a passo em `docs/FORMULARIO.md`; o script da planilha está em `tools/formulario.gs`.
+- No app, menu **Experiências → Novidades por e-mail** leva ao formulário.
+
 ## Céu noturno realista
 
 - **Mais estrelas:** as estrelas são desenhadas em WebGL como pontos suaves, com a cor de cada uma (índice B−V) e cintilação nas mais brilhantes. Perto do horizonte as fracas somem, como no céu real. Ao dar zoom aparecem estrelas cada vez mais fracas: `estrelas-8.json` (magnitude 6 a 8, carregado logo no início) e `estrelas-12.json` (8 a 12, carregado só no zoom).

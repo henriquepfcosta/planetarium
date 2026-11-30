@@ -3,7 +3,7 @@
   "short_name": "Planetarium",
   "description": "O céu ao vivo sobre o modelo do disco, guiado pelo celular.",
   "lang": "pt-BR",
-  "start_url": "./",
+  "start_url": "app.html",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",
