@@ -1,6 +1,6 @@
-const VERSION = "2026.11.29-52";
+const VERSION = "2026.11.30-53";
 const CACHE = "planetarium-" + VERSION;
-const CORE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "sky.json", "art.json", "cidades-br.json", "cidades-mundo.json","criacao.json", "estrelas-8.json", "ceu/via-lactea.jpg", "ceu/paisagem-campo.webp", "terra/mapa.jpg", "terra/gleason.jpg", "terra/dia.jpg", "terra/noite.jpg", "terra/lua.webp", "lib/satellite.min.js"];
+const CORE = ["./", "index.html", "app.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "sky.json", "art.json", "cidades-br.json", "cidades-mundo.json","criacao.json", "estrelas-8.json", "ceu/via-lactea.jpg", "ceu/paisagem-campo.webp", "terra/mapa.jpg", "terra/gleason.jpg", "terra/dia.jpg", "terra/noite.jpg", "terra/lua.webp", "lib/satellite.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 // Página e dados: sempre a versão mais nova da rede (ignorando cópias antigas), cache só sem internet.
