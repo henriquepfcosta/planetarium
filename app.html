@@ -146,6 +146,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
 #raArrow{position:fixed;left:0;top:0;z-index:59;pointer-events:none}
+.ramodo{position:fixed;z-index:60;right:12px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(4,10,16,.78);color:var(--ink);font:600 12.5px Inter,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ramodo b{color:#ffd98a;font-weight:700}
 .rabar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(4,10,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rabar button,#raXRui button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
 .rabar a{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);-webkit-touch-callout:none}.rabar a img{display:block;height:18px}
@@ -186,7 +187,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
   </div>
   <div class="reticle" id="ret"><i></i><span id="aim">—</span></div>
   <div class="toast" id="toast"></div>
-<div id="raArrow" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="rgba(4,10,16,.7)" stroke="#ffd98a" stroke-width="2"/><path d="M14 22h15M23 15l7 7-7 7" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<button id="raModo" class="ramodo" hidden aria-pressed="true"></button><div id="raArrow" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="rgba(4,10,16,.7)" stroke="#ffd98a" stroke-width="2"/><path d="M14 22h15M23 15l7 7-7 7" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="rabar" id="raBar" role="toolbar" aria-label="Realidade aumentada" hidden><button id="raRe">Centralizar</button><a id="raMesa" rel="ar" href="#" hidden><img id="raMesaI" alt="Ver na sua mesa"></a><button id="raXR" hidden>Pôr na mesa</button><button id="raOff" class="x">Sair</button></div>
 <div id="raXRui" hidden><div class="rxtop"><span id="raXRmsg">Aponte para a mesa ou o chão e toque para colocar</span></div><div class="rxbot"><button id="raXm">−</button><button id="raXr">↻</button><button id="raXp">+</button><button id="raXoff" class="x">Sair</button></div></div>
 <div class="igcard" id="igCard" role="dialog" aria-label="Siga no Instagram" hidden><div style="flex:1"><b>Curtindo o Planetarium?</b>Siga @planetarium_app para ver eclipses, superluas e novidades.</div><a class="go" id="igGo" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener">Seguir</a><button class="no" id="igNo" aria-label="Agora não">×</button></div>
@@ -378,7 +379,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-69</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-70</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1917,7 +1918,7 @@ for(const id of["pixCopy","pixKey"])$(id).onclick=()=>{const t=$(id).dataset.cop
 //    acompanhando os sensores de orientação; pinça, arrastar e tocar continuam funcionando.
 // 2) RA completa (WebXR, Android/Chrome): o modelo pousa na mesa e você anda em volta (ra/ra.js).
 // 3) "Ver na sua mesa" (iPhone): exporta o modelo do momento em USDZ para o visualizador de RA da Apple (ra/ra.js).
-const RA={mesa:{url:null,k:"",t:0,busy:false,t0:0},qlo:false,on:false,e:null,B0:null,B:null,keep:null,xr:false,ql:false};
+const RA={orbit:true,mesa:{url:null,k:"",t:0,busy:false,t0:0},qlo:false,on:false,e:null,B0:null,B:null,keep:null,xr:false,ql:false};
 function raOri(e){if(e.alpha==null&&e.beta==null)return;RA.e={a:e.alpha||0,b:e.beta||0,g:e.gamma||0}}
 function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
  const X=[ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,-cb*sg],Y=[-sa*cb,ca*cb,sb],Z=[ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,cb*cg];
@@ -1926,14 +1927,27 @@ function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.s
 // a câmera do modelo gira junto com o celular, a partir da posição em que a RA começou (ou foi recentrada):
 // o modelo fica parado na sala e é desenhado na tela inteira, sem cortes
 function raFrame(){try{raFrame0()}catch(e){console.warn(e)}try{raMesaTick()}catch(e){}}
-function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;
+function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;return}
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
   RA.lost=(RA.lost||0)+1;if(RA.lost===90)toast("O modelo ficou para lá: siga a seta ou toque em Centralizar.");if(RA.lost>300){RA.B0=null;RA.lost=0;ar.hidden=true;toast("Modelo trazido de volta para a sua frente.")}}
  else{ar.hidden=true;RA.lost=0}}
 function raCam(V){try{return raCam0(V)}catch(e){console.warn(e);return V}}
-function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
+// modo "contornar": o modelo fica preso no centro e o celular anda em volta dele.
+// Virar o celular para a esquerda (como quem caminha em volta, sempre olhando para o modelo) leva a vista para o lado; inclinar para baixo leva a vista para cima.
+function raOrbit(V){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
+ let da=hd(A)-hd(B);da=Math.atan2(Math.sin(da),Math.cos(da));const de=el(A)-el(B),G=!!V.Crel;
+ const ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
+ if(!G){// Disco: o conjunto gira em volta do eixo do disco (o disco fica no mesmo lugar da tela) e a inclinação gira em volta do ponto mirado
+  const ca=Math.cos(da),sa=Math.sin(da),Rz=v=>[v[0]*ca-v[1]*sa,v[0]*sa+v[1]*ca,v[2]],rot=(v,k,t)=>{const c=Math.cos(t),s2=Math.sin(t),kv=cross(k,v),kd=dot(k,v);return[v[0]*c+kv[0]*s2+k[0]*kd*(1-c),v[1]*c+kv[1]*s2+k[1]*kd*(1-c),v[2]*c+kv[2]*s2+k[2]*kd*(1-c)]};
+  let C=Rz(V.C),T=Rz(V.T),f=Rz(V.f),r=Rz(V.r),u=Rz(V.u);const e0=Math.asin(clamp(-f[2],-1,1)),e1=clamp(e0+de,Math.min(6*D,e0),Math.max(89*D,e0)),t=-(e1-e0);
+  const cT=rot([C[0]-T[0],C[1]-T[1],C[2]-T[2]],r,t);C=[T[0]+cT[0],T[1]+cT[1],T[2]+cT[2]];f=rot(f,r,t);u=rot(u,r,t);const[r2,u2]=roll(r,u);return Object.assign({},V,{C,T,f,r:r2,u:u2})}
+ const rel=V.Crel,d=Math.hypot(...rel);if(!(d>0))return V;
+ const az=Math.atan2(rel[1],rel[0])+da,lo=-82*D,hi=82*D,e0=Math.asin(clamp(rel[2]/d,-1,1)),e1=clamp(e0+de,Math.min(lo,e0),Math.max(hi,e0)),ce=Math.cos(e1);
+ const n=[ce*Math.cos(az)*d,ce*Math.sin(az)*d,Math.sin(e1)*d],f=nrm(n.map(x=>-x)),r=nrm(cross(f,[0,0,1])),u=cross(r,f);
+ const[r2,u2]=roll(r,u);return Object.assign({},V,{f,r:r2,u:u2,Crel:n})}
+function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;if(RA.orbit)return raOrbit(V);const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
  // onde o modelo deve aparecer na tela (pela lente do celular) e o giro em volta do eixo de visão
  const Fp=Hh*0.95,dx=dot(a,B.r)/dz*Fp,dy=-dot(a,B.u)/dz*Fp,ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),c=Math.cos(ro),sn=Math.sin(ro),Ff=V.Ff;
  const r1=[c*V.r[0]+sn*V.u[0],c*V.r[1]+sn*V.u[1],c*V.r[2]+sn*V.u[2]],u1=[-sn*V.r[0]+c*V.u[0],-sn*V.r[1]+c*V.u[1],-sn*V.r[2]+c*V.u[2]];
@@ -1945,15 +1959,15 @@ async function raStart(){if(RA.on)return;if(st.split)$("mDual").click();if(st.mo
  const ok=await camStart();if(!ok)return;
  RA.keep={gcons:st.L.gcons,gname:st.L.gname,wx:st.L.wx};st.L.gcons=false;st.L.gname=false;st.L.wx=false;
  RA.on=true;RA.B0=null;RA.B=null;RA.e=null;document.body.classList.add("raon");if(MODEL()==="globe")raGlobeFrame();addEventListener("deviceorientation",raOri,true);
- $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");
+ $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");raModoUI();
  const a=document.createElement("a");RA.ql=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));$("raMesa").hidden=!RA.ql;if(RA.ql){raMesaLabel();RA.mesa.t0=performance.now()}
  RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;try{const r=await fetch("lib/three/three.module.js",{method:"HEAD",cache:"no-store"});if(!r.ok)throw 0}catch(e){RA.ql=RA.xr=false;$("raMesa").hidden=$("raXR").hidden=true}
- toast("Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema."+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
+ toast((RA.orbit?"Realidade aumentada: ande em volta do modelo apontando o celular para ele, ou incline para ver de cima; pinça para aproximar.":"Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema.")+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
  window.pcEvento&&pcEvento("ra-camera")}
 // Globo na RA: o modelo inteiro na frente de quem olha, a uma distância de "objeto na sala"
 function raGlobeFrame(){const o=compute(),f=SV.focus||"ter";SV.anim=null;SV.fb=1;SV.fprev=f;SV.pitch=28*D;
  SV.lg=f==="sun"?Math.log(Math.hypot(...svState(o).E)*2.4):f==="moon"?Math.log(svMoonD(o.mo)*2.6):Math.log(svRad("ter")*7);const L=svLims();SV.lg=clamp(SV.lg,L[0]+0.2,L[1])}
-function raStop(){if(!RA.on)return;RA.on=false;removeEventListener("deviceorientation",raOri,true);document.body.classList.remove("raon");$("raArrow").hidden=true;
+function raStop(){if(!RA.on)return;RA.on=false;$("raModo").hidden=true;removeEventListener("deviceorientation",raOri,true);document.body.classList.remove("raon");$("raArrow").hidden=true;
  $("raBar").hidden=true;$("mAR").setAttribute("aria-pressed","false");if(RA.keep){st.L.gcons=RA.keep.gcons;st.L.gname=RA.keep.gname;st.L.wx=RA.keep.wx;RA.keep=null}camStop();RA.qlo=false;if(RA.mesa.url){URL.revokeObjectURL(RA.mesa.url);RA.mesa.url=null;RA.mesa.k=""}$("raMesa").href="#"}
 // dados do modelo do momento para a cena 3D (ra/ra.js)
 // Terra em projeção equirretangular (para a esfera), com o dia e a noite do momento
@@ -2018,7 +2032,11 @@ async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{cons
  catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa"+(e&&e.message?` (${String(e.message).slice(0,90)})`:"")+".")}}
 async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
-$("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
+$("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;
+function raModoUI(){const b=$("raModo"),m=$("mAR").getBoundingClientRect();b.hidden=!RA.on;b.style.top=Math.round(m.bottom+8)+"px";b.setAttribute("aria-pressed",RA.orbit);b.innerHTML=RA.orbit?"Modo: <b>contornar</b>":"Modo: <b>olhar em volta</b>"}
+$("raModo").onclick=()=>{RA.orbit=!RA.orbit;RA.B0=null;RA.lost=0;try{localStorage.setItem("planetarium-ra-modo",RA.orbit?"contornar":"olhar")}catch(e){}raModoUI();
+ toast(RA.orbit?"Contornar: o modelo fica no centro. Ande em volta dele apontando o celular para ele, ou suba o celular e incline para ver de cima.":"Olhar em volta: o modelo fica parado na sala. Gire o celular para olhar ao redor.")};
+try{RA.orbit=localStorage.getItem("planetarium-ra-modo")!=="olhar"}catch(e){}$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
 $("raMesa").onclick=e=>{if(raMesaOk()){RA.qlo=true;camStop();window.pcEvento&&pcEvento("ra-mesa");return}e.preventDefault();raMesa()};$("raXR").onclick=raXR;
 // convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
 (()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
