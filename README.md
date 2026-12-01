@@ -142,6 +142,16 @@ Ao abrir, o app usa o GPS (se a permissão já foi dada) e mostra o nome da cida
 
 No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona offline depois da primeira visita).
 
+## Realidade aumentada
+
+Botão **Câmera RA** (abaixo de "Lado a lado"), no Disco 3D e no Globo:
+
+- **Câmera RA** (iPhone e Android): a câmera abre ao fundo e o modelo fica "parado" na sala, seguindo os sensores de orientação. Pinça para aproximar e entrar no sistema, arrastar para girar e tocar nos astros funcionam como antes. **Recentrar** põe o modelo de novo na sua frente. A gravação de tela grava a câmera com o modelo.
+- **Pôr na mesa** (Android, Chrome com ARCore): realidade aumentada completa (WebXR). Aponte para a mesa ou o chão, toque para colocar e ande em volta; − / + mudam o tamanho e ↻ gira.
+- **Ver na sua mesa** (iPhone, Safari): o app monta o modelo do momento (Disco com domo, estrelas, Sol e Lua; ou o Sistema Solar com as posições de hoje) e abre no visualizador de RA da Apple (AR Quick Look), pousado na mesa.
+
+A cena 3D fica em `ra/ra.js` (three.js r187, em `lib/three/`, licença MIT), carregada só quando a RA é usada. No iPhone, a RA completa dentro da página não é liberada pelo Safari; por isso a mesa usa o AR Quick Look.
+
 ## Página de apresentação, cadastro e visitas
 
 - **`index.html`** é a página de apresentação (o que o link da bio abre): recursos, como adicionar à tela de início e o formulário opcional de novidades (nome + e-mail, com consentimento). O app em si fica em **`app.html`**; quem já tem o app na tela de início continua abrindo direto o app.

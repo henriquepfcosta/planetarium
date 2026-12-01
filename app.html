@@ -145,6 +145,15 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome div{max-width:420px;display:grid;gap:14px;text-align:center}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
+.rabar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(4,10,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rabar button,#raXRui button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
+.rabar button.x,#raXRui button.x{background:#ffd98a;color:#1a1204;border-color:transparent}
+body.raon #app,body.raon{background:transparent!important}body.raon #sky{transform-origin:50% 50%;will-change:transform}
+body.raon .dock,body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .cltog,body.raon #svFoc{display:none!important}
+#raXRui{position:fixed;inset:0;z-index:2147483500;pointer-events:none;font-family:Inter,sans-serif;color:#fff}#raXRui>*{pointer-events:auto}
+#raXRui .rxtop{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(4,10,16,.7);font-size:14px;text-align:center;max-width:88vw}
+#raXRui .rxbot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(4,10,16,.7)}
+#raXRui .rxbot button{min-width:46px;font-size:18px}
 .igcard{position:fixed;z-index:2147482000;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);width:min(92vw,380px);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:rgba(10,18,28,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(225,48,108,.45);box-shadow:0 10px 34px rgba(0,0,0,.5);font:500 13.5px Inter,sans-serif;color:#e6edf7}
 .igcard[hidden]{display:none}
 .igcard b{display:block;font-size:14.5px}
@@ -170,10 +179,12 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
   <div id="calDot" hidden></div>
   <div class="top">
     <div class="brand"><canvas id="mIcon" width="132" height="132" role="button" aria-label="Fase da Lua"></canvas><div><span id="place">—</span><span class="t" id="clock">—</span><span class="ph" id="mPh"></span><span class="ph" id="mWx" role="button" title="Toque para ver a previsão" style="white-space:nowrap"></span></div></div>
-    <div class="mcol"><canvas id="mini" width="160" height="160" role="button" aria-label="Trocar de vista"></canvas><div class="mtog" id="mTog" role="group" aria-label="Modelo"><button data-mm="lens" aria-pressed="true">Disco</button><button data-mm="globe" aria-pressed="false">Globo</button></div><button class="mdual" id="mDual" aria-pressed="false" aria-label="Ver Disco e Globo lado a lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 5v14"/><ellipse cx="7.5" cy="12" rx="2.6" ry="1.3"/><circle cx="16.5" cy="12" r="2.4"/></svg><span>Lado a lado</span></button></div>
+    <div class="mcol"><canvas id="mini" width="160" height="160" role="button" aria-label="Trocar de vista"></canvas><div class="mtog" id="mTog" role="group" aria-label="Modelo"><button data-mm="lens" aria-pressed="true">Disco</button><button data-mm="globe" aria-pressed="false">Globo</button></div><button class="mdual" id="mDual" aria-pressed="false" aria-label="Ver Disco e Globo lado a lado"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M12 5v14"/><ellipse cx="7.5" cy="12" rx="2.6" ry="1.3"/><circle cx="16.5" cy="12" r="2.4"/></svg><span>Lado a lado</span></button><button class="mdual" id="mAR" aria-label="Realidade aumentada: ver o modelo pela câmera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="m12 7 4.5 2.5v5L12 17l-4.5-2.5v-5z"/></svg><span>Câmera RA</span></button></div>
   </div>
   <div class="reticle" id="ret"><i></i><span id="aim">—</span></div>
   <div class="toast" id="toast"></div>
+<div class="rabar" id="raBar" role="toolbar" aria-label="Realidade aumentada" hidden><button id="raRe">Recentrar</button><button id="raMesa" hidden>Ver na sua mesa</button><button id="raXR" hidden>Pôr na mesa</button><button id="raOff" class="x">Sair</button></div>
+<div id="raXRui" hidden><div class="rxtop"><span id="raXRmsg">Aponte para a mesa ou o chão e toque para colocar</span></div><div class="rxbot"><button id="raXm">−</button><button id="raXr">↻</button><button id="raXp">+</button><button id="raXoff" class="x">Sair</button></div></div>
 <div class="igcard" id="igCard" role="dialog" aria-label="Siga no Instagram" hidden><div style="flex:1"><b>Curtindo o Planetarium?</b>Siga @planetarium_app para ver eclipses, superluas e novidades.</div><a class="go" id="igGo" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener">Seguir</a><button class="no" id="igNo" aria-label="Agora não">×</button></div>
   <div class="cltog eyebar" id="eyeBar" hidden><span id="eyeT">Mirante</span><button id="eyeDn">Descer ao chão</button><button id="eyeUp" aria-label="Subir">▲</button></div>
     <button class="cltog" id="clTog" aria-pressed="true" hidden aria-label="Ligar ou desligar as nuvens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18Z"/></svg><span>Nuvens</span></button>
@@ -363,7 +374,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-56</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-57</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1079,7 +1090,7 @@ function info(o){const s=st.sel;if(!s){$("info").hidden=true;return}$("info").hi
  $("infoBody").innerHTML=`<h3>${h}</h3><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${note?`<p class="note">${note}</p>`:""}${acts.length?`<div class="acts">${acts.map(([k,t,pr])=>`<button class="btn${pr?" p":""}" data-act="${k}">${t}</button>`).join("")}</div>`:""}`}
 const fmtD=new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"short",year:"numeric"}),SPN={60:"1 min/s",600:"10 min/s",1800:"30 min/s",3600:"1 h/s",86400:"1 dia/s"};
 const toLocalInput=d=>{const z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
-function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Math.round(b.getBoundingClientRect().bottom+8)}if(CAL.open)calTick(compute());if(st.L.wx){wxFetch();if(st.mode==="disc"||st.split)wgFetch()}{const on=CAMON&&st.mode==="sky"&&!st.split;$("camV").hidden=!on;cv.style.mixBlendMode=on?"screen":""}const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4;
+function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Math.round(b.getBoundingClientRect().bottom+8)}if(CAL.open)calTick(compute());if(st.L.wx){wxFetch();if(st.mode==="disc"||st.split)wgFetch()}{const on=CAMON&&((st.mode==="sky"&&!st.split)||RA.on);$("camV").hidden=!on;cv.style.mixBlendMode=on&&!RA.on?"screen":""}const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4;
  $("place").textContent=st.obs.name;$("clock").textContent=`${latT(st.obs.lat)} ${lonT(st.obs.lon)} · ${fmtD.format(d)}`;
  $("tNow").textContent=fmtH.format(d);$("tState").textContent=live?"ao vivo":!st.play?"pausado":st.year?"15 dias/s":st.speed===1?"simulado":SPN[st.speed];
  $("mpPlay").innerHTML=st.play?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>';{const live=st.play&&st.speed===1&&!st.year,t=st.year?"1 ano":live?"1×":(SPN[st.speed]||"1×");const b=$("mpSpd");if(b.textContent!==t)b.textContent=t;b.classList.toggle("live",live);b.hidden=live;$("mp").classList.toggle("sim-on",!live)}
@@ -1492,7 +1503,7 @@ function drawWatersAbove(V,al,hs){al=al??1;hs=hs??1;const H=dv.HD*RKM*hs,shell=(
  const top=vproj(V,[0,0,H*1.18]);if(!GEN.open&&top.ok&&onScreen(top)){ctx.textAlign="center";text("Águas acima do firmamento",top.sx,top.sy,"rgba(200,230,255,.8)",10.5,600,3);ctx.textAlign="left"}}
 function drawDisc3D(o){const gl=G3.gl;if(dv.tiltT!=null){dv.tilt+=(dv.tiltT-dv.tilt)*0.15;if(Math.abs(dv.tiltT-dv.tilt)<0.002){dv.tilt=dv.tiltT;dv.tiltT=null}}discInit();domeInit();discFollow();
  const S=SCUR(),k=S.k,V=c3Cam(S),g0=gmst(jdOf(st.t)),far=Math.abs(k)>0.05;cMesh(S);g3Tex(o);
- ctx.setTransform(dpr,0,0,dpr,0,0);const bg=ctx.createRadialGradient(W/2,Hh/2,0,W/2,Hh/2,Math.max(W,Hh)*0.75);bg.addColorStop(0,"#0f2531");bg.addColorStop(1,"#03070f");ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hh);
+ ctx.setTransform(dpr,0,0,dpr,0,0);if(RA.on)ctx.clearRect(0,0,W,Hh);else{const bg=ctx.createRadialGradient(W/2,Hh/2,0,W/2,Hh/2,Math.max(W,Hh)*0.75);bg.addColorStop(0,"#0f2531");bg.addColorStop(1,"#03070f");ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hh)}
  g3Begin(W,Hh);gl.clear(gl.DEPTH_BUFFER_BIT);const Rbg=1.15*RKM;
  // céu: no modo globo, estrelas muito distantes ao fundo (fixas na tela); no disco, o domo do modelo (fixo no espaço)
  const SS=dv.dome?dv.dome.S:[],pos=new Float32Array(SS.length*3),col=new Float32Array(SS.length*4),siz=new Float32Array(SS.length);let n=0;
@@ -1653,12 +1664,12 @@ function svView(S,w,h){const Dd=Math.exp(SV.lg),a=svFP(S,SV.fprev),b=svFP(S,SV.f
  return{T,Dd,Crel:[d[0]*Dd,d[1]*Dd,d[2]*Dd],f,r,u,Ff,wE}}
 function drawSolar(o,dt){const gl=G3.ok!==false&&g3Init()?G3.gl:null;domeInit();const S=svState(o);svStep(dt||16,S);const V=svView(S,W,Hh),rel=p=>[p[0]-V.T[0],p[1]-V.T[1],p[2]-V.T[2]];
  const altW=Math.hypot(V.Crel[0]-S.E[0]+V.T[0],V.Crel[1]-S.E[1]+V.T[1],V.Crel[2]-S.E[2]+V.T[2])-svRad("ter"),cam={C:V.Crel,f:V.f,r:V.r,u:V.u,Ff:V.Ff,w:W,h:Hh,py:Hh/2,near:Math.max(V.Dd*1e-9,Math.min(V.Dd*1e-3,altW*0.25)),far:V.Dd*3e3};
- ctx.setTransform(dpr,0,0,dpr,0,0);const bg=ctx.createRadialGradient(W/2,Hh/2,0,W/2,Hh/2,Math.max(W,Hh)*0.8);bg.addColorStop(0,"#0a1522");bg.addColorStop(1,"#02050b");ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hh);
+ ctx.setTransform(dpr,0,0,dpr,0,0);if(RA.on)ctx.clearRect(0,0,W,Hh);else{const bg=ctx.createRadialGradient(W/2,Hh/2,0,W/2,Hh/2,Math.max(W,Hh)*0.8);bg.addColorStop(0,"#0a1522");bg.addColorStop(1,"#02050b");ctx.fillStyle=bg;ctx.fillRect(0,0,W,Hh)}
  const pE=rel(S.E),eRad=svRad("ter"),RS=V.Dd*900,skyP=v=>vproj(cam,[V.Crel[0]+v[0]*RS,V.Crel[1]+v[1]*RS,V.Crel[2]+v[2]*RS]);svCons();
- if(SV.mw&&st.L.gcons){ctx.fillStyle="rgba(205,195,255,.028)";for(const m of SV.mw){let ok=true;ctx.beginPath();for(let k=0;k<m.a.length;k++){const q=skyP(m.a[k]);if(!q.ok||q.z<=0){ok=false;break}k?ctx.lineTo(q.sx,q.sy):ctx.moveTo(q.sx,q.sy)}if(ok){ctx.closePath();ctx.fill()}}}
+ if(SV.mw&&st.L.gcons&&!RA.on){ctx.fillStyle="rgba(205,195,255,.028)";for(const m of SV.mw){let ok=true;ctx.beginPath();for(let k=0;k<m.a.length;k++){const q=skyP(m.a[k]);if(!q.ok||q.z<=0){ok=false;break}k?ctx.lineTo(q.sx,q.sy):ctx.moveTo(q.sx,q.sy)}if(ok){ctx.closePath();ctx.fill()}}}
  if(gl){g3Begin(W,Hh);gl.clear(gl.DEPTH_BUFFER_BIT);
   // estrelas ao fundo
-  const ST=svStars();if(ST){const n=ST.length,pos=new Float32Array(n*3),col=new Float32Array(n*4),siz=new Float32Array(n),Rs=V.Dd*900;ST.forEach((s2,i)=>{pos.set([V.Crel[0]+s2.v[0]*Rs,V.Crel[1]+s2.v[1]*Rs,V.Crel[2]+s2.v[2]*Rs],i*3);const cc=hexRGB(s2.c);col.set([cc[0],cc[1],cc[2],clamp((5-s2.m)/3.4,0.2,0.9)],i*4);siz[i]=Math.max(1.2,(3.8-0.6*s2.m))*dpr});
+  const ST=RA.on?null:svStars();if(ST){const n=ST.length,pos=new Float32Array(n*3),col=new Float32Array(n*4),siz=new Float32Array(n),Rs=V.Dd*900;ST.forEach((s2,i)=>{pos.set([V.Crel[0]+s2.v[0]*Rs,V.Crel[1]+s2.v[1]*Rs,V.Crel[2]+s2.v[2]*Rs],i*3);const cc=hexRGB(s2.c);col.set([cc[0],cc[1],cc[2],clamp((5-s2.m)/3.4,0.2,0.9)],i*4);siz[i]=Math.max(1.2,(3.8-0.6*s2.m))*dpr});
    g3DrawPts(cam,pos,col,siz,n,false)}
   if(SV.cons&&st.L.gcons){const lp=[],lc=[];for(const c of SV.cons)for(const sg of c.segs)for(let k=1;k<sg.length;k++){const a=sg[k-1],b=sg[k];lp.push(V.Crel[0]+a[0]*RS,V.Crel[1]+a[1]*RS,V.Crel[2]+a[2]*RS,V.Crel[0]+b[0]*RS,V.Crel[1]+b[1]*RS,V.Crel[2]+b[2]*RS);lc.push(0.42,0.76,0.71,0.32,0.42,0.76,0.71,0.32)}g3DrawPts(cam,new Float32Array(lp),new Float32Array(lc),null,lp.length/3,true)}
   // Terra (textura do mapa com dia e noite), no referencial da própria Terra
@@ -1816,7 +1827,7 @@ async function recStart(){if(REC.on||REC.busy)return;if(!window.MediaRecorder||!
 function recStop(){if(!REC.on)return;REC.on=false;$("recBar").hidden=true;try{REC.mr.stop()}catch(e){}if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}}
 function recFrame(){if(!REC.on)return;const x=REC.x,w=REC.c.width,h=REC.c.height,s=w/W;x.setTransform(1,0,0,1,0,0);x.fillStyle="#000";x.fillRect(0,0,w,h);const v=$("camV");
  if(CAMON&&!v.hidden&&v.videoWidth){const sc=Math.max(w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*sc,dh=v.videoHeight*sc;x.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh)}
- const camOn=CAMON&&!v.hidden&&v.videoWidth;if(camOn)x.globalCompositeOperation="screen";x.drawImage(cv,0,0,w,h);x.globalCompositeOperation="source-over";const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4,l2=`${st.obs.name} · ${fmtD.format(d)} ${fmtH.format(d)}`+(live?" · ao vivo":st.play?` · simulação ${SPN[st.speed]||""}`:" · simulado");
+ const camOn=CAMON&&!v.hidden&&v.videoWidth;if(camOn&&!RA.on)x.globalCompositeOperation="screen";if(RA.on){if(RA.vis){x.save();x.translate(w/2+RA.tx*s,h/2+RA.ty*s);x.rotate(RA.rot);x.drawImage(cv,-w/2,-h/2,w,h);x.restore()}}else x.drawImage(cv,0,0,w,h);x.globalCompositeOperation="source-over";const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4,l2=`${st.obs.name} · ${fmtD.format(d)} ${fmtH.format(d)}`+(live?" · ao vivo":st.play?` · simulação ${SPN[st.speed]||""}`:" · simulado");
  x.font=`600 ${Math.round(13*s)}px Inter,sans-serif`;const tw=Math.max(x.measureText(l2).width,90*s)+24*s;x.fillStyle="rgba(3,7,15,.55)";x.fillRect(10*s,h-56*s,tw,44*s);x.fillStyle="#ffcf73";x.font=`700 ${Math.round(12*s)}px "Chakra Petch",sans-serif`;x.fillText("PLANETARIUM",22*s,h-38*s);x.fillStyle="#eef0ea";x.font=`500 ${Math.round(12*s)}px Inter,sans-serif`;x.fillText(l2,22*s,h-20*s);
  const sec=(performance.now()-REC.t0)/1000;$("recT").textContent=`${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;if(sec>300){recStop();toast("Gravação encerrada no limite de 5 minutos.")}}
 async function recSave(){if(!REC.blob)return;const ext=REC.blob.type.includes("mp4")?"mp4":"webm",d=new Date(),nm=`planetarium-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.${ext}`,file=new File([REC.blob],nm,{type:REC.blob.type});
@@ -1893,6 +1904,53 @@ $("mX").onclick=()=>panel(null);
 tog("lTide","tide");$("lTide").addEventListener("click",()=>{if(st.L.tide){if(st.mode==="disc"&&!st.split)toast("Marés no disco: azul = água acumulada (maré alta), areia = maré baixa.");else toast("Marés ligadas: veja o estado na barra de simulação ou abra a Tábua de marés.")}});
 $("bApoie").onclick=()=>{$("pixOk").textContent="";panel("pPix");window.pcEvento&&pcEvento("apoie-app")};$("pixClose").onclick=()=>panel(null);
 for(const id of["pixCopy","pixKey"])$(id).onclick=()=>{const t=$(id).dataset.copy,ok=()=>{$("pixOk").textContent=id==="pixCopy"?"Pix copia e cola copiado! Cole no app do seu banco.":"Chave copiada!";window.pcEvento&&pcEvento("pix-copiado-app")},fb=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();ok()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
+
+// ---------- Realidade aumentada ----------
+// 1) Câmera RA (iPhone e Android): vídeo da câmera ao fundo e o modelo (Disco 3D ou Globo) "parado" na sala,
+//    acompanhando os sensores de orientação; pinça, arrastar e tocar continuam funcionando.
+// 2) RA completa (WebXR, Android/Chrome): o modelo pousa na mesa e você anda em volta (ra/ra.js).
+// 3) "Ver na sua mesa" (iPhone): exporta o modelo do momento em USDZ para o visualizador de RA da Apple (ra/ra.js).
+const RA={on:false,e:null,a:null,tx:0,ty:0,rot:0,vis:true,keep:null,xr:false,ql:false};
+function raOri(e){if(e.alpha==null&&e.beta==null)return;RA.e={a:e.alpha||0,b:e.beta||0,g:e.gamma||0}}
+function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+ const X=[ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,-cb*sg],Y=[-sa*cb,ca*cb,sb],Z=[ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,cb*cg];
+ const th=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*D,c=Math.cos(th),s2=Math.sin(th);
+ return{r:[X[0]*c+Y[0]*s2,X[1]*c+Y[1]*s2,X[2]*c+Y[2]*s2],u:[-X[0]*s2+Y[0]*c,-X[1]*s2+Y[1]*c,-X[2]*s2+Y[2]*c],f:[-Z[0],-Z[1],-Z[2]]}}
+function raFrame(){if(!RA.e){cv.style.transform="";return}const B=raBasis();if(!RA.a)RA.a=B.f;const a=RA.a,dz=dot(a,B.f);
+ if(dz<0.2){RA.vis=false;cv.style.opacity="0";return}RA.vis=true;cv.style.opacity="";
+ const Fp=Hh*0.95,x=dot(a,B.r)/dz*Fp,y=-dot(a,B.u)/dz*Fp,rot=Math.atan2(B.r[2],B.u[2]),k=0.45;
+ RA.tx+=(x-RA.tx)*k;RA.ty+=(y-RA.ty)*k;let dr=rot-RA.rot;dr=Math.atan2(Math.sin(dr),Math.cos(dr));RA.rot+=dr*k;
+ cv.style.transform=`translate(${RA.tx.toFixed(1)}px,${RA.ty.toFixed(1)}px) rotate(${RA.rot.toFixed(4)}rad)`}
+let RAJS=null;const raLib=()=>RAJS||(RAJS=import("./ra/ra.js").catch(e=>{RAJS=null;throw e}));
+async function raStart(){if(RA.on)return;if(st.split)$("mDual").click();if(st.mode!=="disc")setMode("disc");if(MODEL()==="disc"&&!CVD.on)setDisc3D(true);
+ try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")toast("Sem os sensores, o modelo não fica parado na sala: arraste para girar.")}}catch(e){}
+ const ok=await camStart();if(!ok)return;
+ RA.keep={gcons:st.L.gcons,gname:st.L.gname,wx:st.L.wx};st.L.gcons=false;st.L.gname=false;st.L.wx=false;
+ RA.on=true;RA.a=null;RA.e=null;RA.tx=RA.ty=RA.rot=0;document.body.classList.add("raon");addEventListener("deviceorientation",raOri,true);
+ $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");
+ const a=document.createElement("a");RA.ql=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));$("raMesa").hidden=!RA.ql;
+ RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;
+ toast("Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema."+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
+ window.pcEvento&&pcEvento("ra-camera")}
+function raStop(){if(!RA.on)return;RA.on=false;removeEventListener("deviceorientation",raOri,true);document.body.classList.remove("raon");cv.style.transform="";cv.style.opacity="";
+ $("raBar").hidden=true;$("mAR").setAttribute("aria-pressed","false");if(RA.keep){st.L.gcons=RA.keep.gcons;st.L.gname=RA.keep.gname;st.L.wx=RA.keep.wx;RA.keep=null}camStop()}
+// dados do modelo do momento para a cena 3D (ra/ra.js)
+function raEarthEq(){loadEarth();const im=dv.imgDay;if(!ready(im))return null;const N=1024,a=document.createElement("canvas");a.width=a.height=N;const ax=a.getContext("2d");ax.drawImage(im,0,0,N,N);const src=ax.getImageData(0,0,N,N).data;
+ const Wq=1024,Hq=512,c=document.createElement("canvas");c.width=Wq;c.height=Hq;const cx=c.getContext("2d"),id=cx.createImageData(Wq,Hq),d=id.data;
+ for(let j=0;j<Hq;j++){const la=90-(j+.5)*180/Hq;for(let i=0;i<Wq;i++){const lo=-180+(i+.5)*360/Wq,q=toDisc(la,lo),x=clamp(Math.round((q[0]+1)/2*N-.5),0,N-1),y=clamp(Math.round((q[1]+1)/2*N-.5),0,N-1),s4=(y*N+x)*4,t4=(j*Wq+i)*4;d[t4]=src[s4];d[t4+1]=src[s4+1];d[t4+2]=src[s4+2];d[t4+3]=255}}
+ cx.putImageData(id,0,0);return c}
+function raData(){const o=compute(),model=MODEL(),g0=gmst(jdOf(st.t));
+ if(model==="globe"){const T=(jdOf(st.t)-2451545)/36525,P={};for(const id of["mer","ven","ter","mar","jup","sat","ura","nep"])P[id]=helio(PLE[id],T);
+  const lam=o.mo.lam!=null?o.mo.lam:null,mo=moon(st.t);return{model,t:st.t,P,moon:{elon:mo.elon!=null?mo.elon:lam,elat:mo.elat||0},gmst:g0,eps:EPSR,earth:raEarthEq(),place:st.obs.name}}
+ loadEarth();domeInit();const SIMG=dv.style==="gleason"?dv.imgOld:dv.style==="foto"?dv.imgDay:dv.imgMap;
+ const st2=(dv.dome?dv.dome.S:[]).slice().sort((a,b)=>a.m-b.m).slice(0,260).map(d=>{const lo=(d.ra-g0)*D;return[d.r*Math.sin(lo),d.r*Math.cos(lo),dv.HD*Math.sqrt(Math.max(0,1-d.r*d.r)),d.m,d.c]});
+ const lum=b=>{const q=toDisc(b.lat,b.lon);return[q[0],q[1],st.H*1.6/RKM]};
+ return{model,t:st.t,img:ready(SIMG)?SIMG:null,HD:dv.HD,sun:lum(o.sp),moon:lum(o.mo),ph:o.ph?o.ph.k:0.5,stars:st2,place:st.obs.name,obs:(()=>{const q=toDisc(st.obs.lat,st.obs.lon);return[q[0],q[1]]})()}}
+async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{const L=await raLib();const url=await L.usdzURL(raData());const a=document.createElement("a");a.rel="ar";a.href=url;a.download="planetarium.usdz";const im=document.createElement("img");a.appendChild(im);document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);window.pcEvento&&pcEvento("ra-mesa")}
+ catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa.")}}
+async function raXR(){try{const L=await raLib();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
+ catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
+$("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;$("raRe").onclick=()=>{RA.a=null;toast("Modelo recentrado na sua frente.")};$("raMesa").onclick=raMesa;$("raXR").onclick=raXR;
 // convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
 (()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
  const done=()=>{try{localStorage.setItem("planetarium-igconvite","1")}catch(e){}$("igCard").hidden=true};
@@ -2051,7 +2109,7 @@ function genTags(V,pS,pM){const p=GEN.data.passos[GEN.i],S=GEN.s,T=performance.n
   else if(k==="estrelas")add(k,Pw(-0.45,0.1,H*hf*0.7));else if(k==="sinais"){const q=dgeom();add(k,[W/2,q.cy+q.R*dv.tilt+22])}else if(k==="aves")add(k,Pw(0.3*Math.sin(T*0.2),0.3*Math.cos(T*0.2),H*0.16));
   else if(k==="animais"){const q=pt(L&&L.land,0.6);if(q)add(k,Pw(q[0],q[1],0))}else if(k==="pessoas"&&GEN.pp)add(k,GEN.pp);else if(k==="descanso")add(k,Pw(0,0,H*1.15))}
  const fa=clamp((GEN.since-500)/700,0,1);ctx.save();ctx.font="600 12px Inter,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";for(const[px,py,t]of tags){if(!t)continue;const w=ctx.measureText(t).width+16;ctx.globalAlpha=fa;ctx.fillStyle="rgba(6,12,20,.8)";ctx.strokeStyle="rgba(201,161,61,.8)";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(px-w/2,py-12,w,24,12):ctx.rect(px-w/2,py-12,w,24);ctx.fill();ctx.stroke();ctx.fillStyle="#f6e8c4";ctx.fillText(t,px,py+0.5)}ctx.restore()}
-function loop(now){const dt=Math.min(now-last,100);last=now;if(GEN.open)genStep(dt);
+function loop(now){const dt=Math.min(now-last,100);last=now;if(RA.on)raFrame();if(GEN.open)genStep(dt);
  if(st.play){if(st.year){st.yAcc=(st.yAcc||0)+dt/1000*15;const n=Math.floor(st.yAcc);if(n){st.yAcc-=n;st.t+=n*864e5}}else st.t+=dt*st.speed}
  const R=splitRects();if(R){const W0=innerWidth,H0=innerHeight;W=W0;Hh=H0;updateCam();const o=compute();satUpdate(o);trPush(o);
   sizeOff(cD,R.D.w,R.D.h);sizeOff(cS,R.S.w,R.S.h);
