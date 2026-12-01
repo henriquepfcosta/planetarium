@@ -376,7 +376,7 @@ body.raon #app,body.raon{background:transparent!important}body.raon .dock,body.r
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-63</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-64</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -2173,7 +2173,9 @@ function genTags(V,pS,pM){const p=GEN.data.passos[GEN.i],S=GEN.s,T=performance.n
   else if(k==="estrelas")add(k,Pw(-0.45,0.1,H*hf*0.7));else if(k==="sinais"){const q=dgeom();add(k,[W/2,q.cy+q.R*dv.tilt+22])}else if(k==="aves")add(k,Pw(0.3*Math.sin(T*0.2),0.3*Math.cos(T*0.2),H*0.16));
   else if(k==="animais"){const q=pt(L&&L.land,0.6);if(q)add(k,Pw(q[0],q[1],0))}else if(k==="pessoas"&&GEN.pp)add(k,GEN.pp);else if(k==="descanso")add(k,Pw(0,0,H*1.15))}
  const fa=clamp((GEN.since-500)/700,0,1);ctx.save();ctx.font="600 12px Inter,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";for(const[px,py,t]of tags){if(!t)continue;const w=ctx.measureText(t).width+16;ctx.globalAlpha=fa;ctx.fillStyle="rgba(6,12,20,.8)";ctx.strokeStyle="rgba(201,161,61,.8)";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect?ctx.roundRect(px-w/2,py-12,w,24,12):ctx.rect(px-w/2,py-12,w,24);ctx.fill();ctx.stroke();ctx.fillStyle="#f6e8c4";ctx.fillText(t,px,py+0.5)}ctx.restore()}
-function loop(now){const dt=Math.min(now-last,100);last=now;if(RA.on)raFrame();if(GEN.open)genStep(dt);
+// o desenho nunca para: se um quadro der erro, o próximo é pedido mesmo assim (e o erro aparece uma vez, para diagnóstico)
+let LOOPERR=0;function loop(now){try{loop0(now)}catch(e){console.warn(e);if(LOOPERR++===0)toast("Aviso técnico: "+String(e&&e.message||e).slice(0,120));requestAnimationFrame(loop)}}
+function loop0(now){const dt=Math.min(now-last,100);last=now;if(RA.on)raFrame();if(GEN.open)genStep(dt);
  if(st.play){if(st.year){st.yAcc=(st.yAcc||0)+dt/1000*15;const n=Math.floor(st.yAcc);if(n){st.yAcc-=n;st.t+=n*864e5}}else st.t+=dt*st.speed}
  const R=splitRects();if(R){const W0=innerWidth,H0=innerHeight;W=W0;Hh=H0;updateCam();const o=compute();satUpdate(o);trPush(o);
   sizeOff(cD,R.D.w,R.D.h);sizeOff(cS,R.S.w,R.S.h);
