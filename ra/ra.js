@@ -1,6 +1,7 @@
 // Planetarium · Realidade aumentada (carregado só quando a pessoa usa a RA)
 // - buildScene(D): monta em three.js o modelo do momento (Disco com o domo, ou Sistema Solar), em metros, para uma mesa.
 // - usdzURL(D): exporta essa cena em USDZ para o visualizador de RA do iPhone (AR Quick Look).
+// Usa three.js r165 (compatível com o Safari do iOS 15 em diante).
 // - startXR(D, ui): RA completa com WebXR (Android/Chrome): mira na superfície, toque para colocar, gire e aumente.
 import * as THREE from "../lib/three/three.module.js";
 import { USDZExporter } from "../lib/three/USDZExporter.js";
@@ -40,7 +41,7 @@ function buildDisc(D) {
   base.position.y = top / 2;
   g.add(base);
   const map = canvasTex(D.tex);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(RO, 160), map ? std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.55 }) : std({ color: 0x1b5a86 }));
+  const face = new THREE.Mesh(new THREE.CircleGeometry(RO, 160), map ? std({ map, roughness: 1 }) : std({ color: 0x1b5a86 }));
   face.rotation.x = -Math.PI / 2;
   face.position.y = top + 0.0004;
   g.add(face);
@@ -145,7 +146,7 @@ function buildEarthMoon(D) {
   sys.position.y = y0;
   g.add(sys);
   const map = canvasTex(D.earth);
-  const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 96, 64), map ? std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.6 }) : std({ color: 0x3a6fb0 }));
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 96, 64), map ? std({ map, roughness: 1 }) : std({ color: 0x3a6fb0 }));
   earth.name = "Terra";
   earth.quaternion.copy(earthQuat(D));
   sys.add(earth);

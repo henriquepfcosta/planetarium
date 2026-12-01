@@ -375,7 +375,7 @@ body.raon #app,body.raon{background:transparent!important}body.raon .dock,body.r
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-59</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-60</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1919,13 +1919,15 @@ function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.s
  return{r:[X[0]*c+Y[0]*s2,X[1]*c+Y[1]*s2,X[2]*c+Y[2]*s2],u:[-X[0]*s2+Y[0]*c,-X[1]*s2+Y[1]*c,-X[2]*s2+Y[2]*c],f:[-Z[0],-Z[1],-Z[2]]}}
 // a câmera do modelo gira junto com o celular, a partir da posição em que a RA começou (ou foi recentrada):
 // o modelo fica parado na sala e é desenhado na tela inteira, sem cortes
-function raFrame(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;
+function raFrame(){try{raFrame0()}catch(e){console.warn(e)}}
+function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
   RA.lost=(RA.lost||0)+1;if(RA.lost===90)toast("O modelo ficou para lá: siga a seta ou toque em Recentrar.");if(RA.lost>300){RA.B0=null;RA.lost=0;ar.hidden=true;toast("Modelo trazido de volta para a sua frente.")}}
  else{ar.hidden=true;RA.lost=0}}
-function raCam(V){if(!RA.on||!RA.B||!RA.B0)return V;const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
+function raCam(V){try{return raCam0(V)}catch(e){console.warn(e);return V}}
+function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
  // onde o modelo deve aparecer na tela (pela lente do celular) e o giro em volta do eixo de visão
  const Fp=Hh*0.95,dx=dot(a,B.r)/dz*Fp,dy=-dot(a,B.u)/dz*Fp,ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),c=Math.cos(ro),sn=Math.sin(ro),Ff=V.Ff;
  const r1=[c*V.r[0]+sn*V.u[0],c*V.r[1]+sn*V.u[1],c*V.r[2]+sn*V.u[2]],u1=[-sn*V.r[0]+c*V.u[0],-sn*V.r[1]+c*V.u[1],-sn*V.r[2]+c*V.u[2]];
@@ -1984,7 +1986,7 @@ function raData(){const o=compute(),model=MODEL(),g0=gmst(jdOf(st.t));
  const lum=b=>{const q=toDisc(b.lat,b.lon);return[q[0],q[1],st.H*1.6/RKM]};
  return{model,t:st.t,tex:raDiscTex(o),dome:raDomeTex(g0),RO:RA_RO,HD:dv.HD,sun:lum(o.sp),moon:lum(o.mo),ph:o.ph?o.ph.k:0.5,place:st.obs.name}}
 async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{const L=await raLib();const url=await L.usdzURL(raData());const a=document.createElement("a");a.rel="ar";a.href=url;a.download="planetarium.usdz";const im=document.createElement("img");a.appendChild(im);document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);window.pcEvento&&pcEvento("ra-mesa")}
- catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa.")}}
+ catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa"+(e&&e.message?` (${String(e.message).slice(0,90)})`:"")+".")}}
 async function raXR(){try{const L=await raLib();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
 $("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo recentrado na sua frente.")};$("raMesa").onclick=raMesa;$("raXR").onclick=raXR;
