@@ -378,7 +378,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-66</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-67</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -871,8 +871,8 @@ function drawDisc0(o){discInit();domeInit();discFollow();if(dv.tiltT!=null){dv.t
   if(dv.zoom>=1.5)for(let lo=-150;lo<=180;lo+=30){const r=0.94,a=lo*D,[x,y]=DS(g,r*Math.sin(a),r*Math.cos(a));ctx.textAlign="center";text(lo===0||lo===180?`${Math.abs(lo)}°`:`${Math.abs(lo)}°${lo>0?"L":"O"}`,x,y+3,tc,9,500);ctx.textAlign="left"}}
  if(dv.ring){const R1=1.0,R2=1.085,gl=dv.style==="gleason",RN=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];dM(g);ctx.beginPath();ctx.arc(0,0,R2,0,2*Math.PI);ctx.moveTo(R1,0);ctx.arc(0,0,R1,0,2*Math.PI,true);ctx.fillStyle=gl?"#b3232b":"rgba(8,20,30,.86)";ctx.fill();
   dS();ctx.lineWidth=1;ctx.strokeStyle=gl?"#7b1218":"rgba(235,245,255,.35)";dM(g);ctx.beginPath();ctx.arc(0,0,R2,0,7);dS();ctx.stroke();
-  ctx.strokeStyle=gl?"rgba(255,235,220,.55)":"rgba(235,245,255,.3)";ctx.beginPath();for(let h=0;h<96;h++){const lo=sp.lon+(h/4-12)*15,a=lo*D,t=h%4===0?0.03:0.014,[x0,y0]=DS(g,R1*Math.sin(a),R1*Math.cos(a)),[x1,y1]=DS(g,(R1+t)*Math.sin(a),(R1+t)*Math.cos(a));ctx.moveTo(x0,y0);ctx.lineTo(x1,y1)}ctx.stroke();
-  ctx.textAlign="center";for(let h=0;h<24;h++){const lo=sp.lon+(h-12)*15,a=lo*D,rr=(R1+R2)/2+0.006,[x,y]=DS(g,rr*Math.sin(a),rr*Math.cos(a));text(RN[h%12],x,y+4,h===12?"#ffd27a":h===0?"rgba(190,205,220,.75)":"#f6efe2",h===12||h===0?11:9.5,h===12?700:600,1)}ctx.textAlign="left";
+  ctx.strokeStyle=gl?"rgba(255,235,220,.55)":"rgba(235,245,255,.3)";ctx.beginPath();for(let h=0;h<96;h++){const lo=RZ()-(h/4-12)*15,a=lo*D,t=h%4===0?0.03:0.014,[x0,y0]=DS(g,R1*Math.sin(a),R1*Math.cos(a)),[x1,y1]=DS(g,(R1+t)*Math.sin(a),(R1+t)*Math.cos(a));ctx.moveTo(x0,y0);ctx.lineTo(x1,y1)}ctx.stroke();
+  ctx.textAlign="center";for(let h=0;h<24;h++){const lo=RZ()-(h-12)*15,a=lo*D,rr=(R1+R2)/2+0.006,[x,y]=DS(g,rr*Math.sin(a),rr*Math.cos(a));text(RN[h%12],x,y+4,h===12?"#ffd27a":h===0?"rgba(190,205,220,.75)":"#f6efe2",h===12||h===0?11:9.5,h===12?700:600,1)}ctx.textAlign="left";
   if(!st.split&&dv.tilt>0.85){const L=[500,1000,2000,5000].find(v=>g.R*v/RKM>=55)||5000,w=g.R*L/RKM,x0=16,y0=HDRB+6;ctx.strokeStyle="rgba(235,245,255,.8)";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0+w,y0);ctx.moveTo(x0,y0-4);ctx.lineTo(x0,y0+4);ctx.moveTo(x0+w,y0-4);ctx.lineTo(x0+w,y0+4);ctx.stroke();text(`${L.toLocaleString("pt-BR")} km ao longo dos meridianos`,x0,y0+16,"rgba(235,245,255,.85)",10,500)}}
  const lk=photo?0.55:1;dCircle(g,66.56,0.7,`rgba(160,230,220,${0.3*lk})`,[3,5]);dCircle(g,23.44,0.9,`rgba(160,230,220,${0.7*lk})`,[5,4]);dCircle(g,0,1,`rgba(255,255,255,${0.65*lk})`);dCircle(g,-23.44,0.9,`rgba(160,230,220,${0.7*lk})`,[5,4]);
  if(!photo&&dv.tilt>0.8&&dv.zoom<2.5){dLabel(g,23.44,"CÂNCER","#bff0e8");dLabel(g,0,"EQUADOR","#ffffff");dLabel(g,-23.44,"CAPRICÓRNIO","#bff0e8")}
@@ -1548,7 +1548,7 @@ function drawDisc3D(o){const gl=G3.gl;if(dv.tiltT!=null){dv.tilt+=(dv.tiltT-dv.t
  if(!GEN.open||GEN.s.estrelas>0.5){const P=far?[V.T[0],V.T[1],V.T[2]+Rbg*0.62]:[0,0,dv.HD*RKM],p=vproj(V,P);if(onScreen(p)){ctx.fillStyle="#e8f6ff";ctx.beginPath();ctx.arc(p.sx,p.sy,3,0,7);ctx.fill();text("Polaris",p.sx+7,p.sy-5,"#bfe6ff",11,600,2)}}
  if((!GEN.open||GEN.s.sinais>0.5)&&front(90,0)){const p=pp(90,0);if(p)text("N",p[0]+5,p[1]-4,"#fff",11,600,3)}
  if(dv.ring&&!(S.k>0.85)){const RN=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"],gl2=dv.style==="gleason",rim=surfAbs(RKM,0,S),nz=surfN(RKM,0,S),z=rim[2]+nz[2]*WALL*0.15,rr=RKM*1.045;ctx.textAlign="center";
-  for(let h=0;h<24;h++){const a=(o.sp.lon+(h-12)*15)*D,q=[rr*Math.sin(a),-rr*Math.cos(a),z],p=vproj(V,q);if(!onScreen(p))continue;const ld=toDisc(-89.9,(o.sp.lon+(h-12)*15));if(!front(-89,o.sp.lon+(h-12)*15)&&dot(surfNLL(-89,o.sp.lon+(h-12)*15,S),nf2)<-0.2)continue;
+  for(let h=0;h<24;h++){const a=(RZ()-(h-12)*15)*D,q=[rr*Math.sin(a),-rr*Math.cos(a),z],p=vproj(V,q);if(!onScreen(p))continue;const ld=toDisc(-89.9,(RZ()-(h-12)*15));if(!front(-89,RZ()-(h-12)*15)&&dot(surfNLL(-89,RZ()-(h-12)*15,S),nf2)<-0.2)continue;
    text(RN[h%12],p.sx,p.sy+4,h===12?"#ffd27a":h===0?"rgba(190,205,220,.75)":gl2?"#fff4ea":"#f6efe2",h===12||h===0?11:9.5,h===12?700:600,1)}ctx.textAlign="left"}
  if(!GEN.open&&front(st.obs.lat,st.obs.lon)){const p=pp(st.obs.lat,st.obs.lon);if(p){ctx.strokeStyle="#ff8f6b";ctx.lineWidth=1.8;ctx.beginPath();ctx.arc(p[0],p[1],6,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(p[0]-10,p[1]);ctx.lineTo(p[0]+10,p[1]);ctx.moveTo(p[0],p[1]-10);ctx.lineTo(p[0],p[1]+10);ctx.stroke();st.hits.push({x:p[0],y:p[1],kind:"obs",m:-9})}}
  if(GEN.open)genTags(V,pS,pM);else if($("cvBar").hidden){const lab=k>0.5?"Globo · curvatura medida":"Disco 3D · plano";ctx.textAlign="center";text(lab,W/2,Math.max(HDRB+14,DMG.top-8),"rgba(235,245,255,.85)",11,600,0);ctx.textAlign="left"}}
@@ -1965,6 +1965,9 @@ function raEarthEq(o){loadEarth();const im=dv.imgDay;if(!ready(im))return null;c
  cx.putImageData(id,0,0);return c}
 // Disco para a mesa: o mapa do app (com o dia e a noite), o anel com as horas e as cidades, tudo numa imagem só
 const RA_RO=1.085;
+// anel das horas fixo: o XII do meio-dia fica no meridiano do fuso do relógio e as horas seguem no sentido em que o Sol anda,
+// assim o Sol passa pelos números como o ponteiro de um relógio
+function RZ(){return -new Date(st.t).getTimezoneOffset()/4}
 function raDiscTex(o){g3Tex(o,true);loadCW();const N=2048,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d"),C=N/2,rD=C/RA_RO;
  x.fillStyle="#0b1822";x.beginPath();x.arc(C,C,C,0,7);x.fill();x.save();x.beginPath();x.arc(C,C,rD,0,7);x.clip();x.drawImage(TXC||dv.imgMap,C-rD,C-rD,2*rD,2*rD);x.restore();
  const P=(la,lo)=>{const q=toDisc(la,lo);return[C+q[0]*rD,C+q[1]*rD]};
@@ -1972,7 +1975,7 @@ function raDiscTex(o){g3Tex(o,true);loadCW();const N=2048,c=document.createEleme
  x.lineWidth=2;for(const[la,col]of[[0,"rgba(255,255,255,.35)"],[23.44,"rgba(255,217,138,.3)"],[-23.44,"rgba(255,217,138,.3)"]]){x.strokeStyle=col;x.setLineDash([10,8]);x.beginPath();for(let lo=-180;lo<=180;lo+=2){const p=P(la,lo);lo===-180?x.moveTo(...p):x.lineTo(...p)}x.stroke()}x.setLineDash([]);
  // anel das horas (como no Disco 3D)
  x.strokeStyle="rgba(235,245,255,.4)";x.lineWidth=2;x.beginPath();x.arc(C,C,rD,0,7);x.stroke();const RN=["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];x.textAlign="center";x.textBaseline="middle";
- for(let h=0;h<24;h++){const a=(o.sp.lon+(h-12)*15)*D,u=Math.sin(a),v=Math.cos(a),rr=rD*(1+RA_RO)/2;x.save();x.translate(C+u*rr,C+v*rr);x.rotate(Math.atan2(u,-v));x.font=`700 ${Math.round(rD*0.05)}px Inter,sans-serif`;x.fillStyle=h===12?"#ffd27a":"#e9f1f7";x.fillText(RN[h%12],0,0);x.restore()}
+ for(let h=0;h<24;h++){const a=(RZ()-(h-12)*15)*D,u=Math.sin(a),v=Math.cos(a),rr=rD*(1+RA_RO)/2;x.save();x.translate(C+u*rr,C+v*rr);x.rotate(Math.atan2(u,-v));x.font=`700 ${Math.round(rD*0.05)}px Inter,sans-serif`;x.fillStyle=h===12?"#ffd27a":"#e9f1f7";x.fillText(RN[h%12],0,0);x.restore()}
  // cidades (as principais do mundo), sem sobrepor nomes
  const box=[],free=(b)=>!box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]);x.textAlign="left";x.textBaseline="alphabetic";
  const L=(CW.L||[]).filter(c=>c.z<=4.4).sort((a,b)=>a.z-b.z||b.pop-a.pop);
