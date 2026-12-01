@@ -151,7 +151,8 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .rabar a{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);-webkit-touch-callout:none}.rabar a img{display:block;height:18px}
 .rabar button.x,#raXRui button.x{background:#ffd98a;color:#1a1204;border-color:transparent}
 body.raon #app,body.raon{background:transparent!important}body.raon .bottom{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}body.raon .card{max-height:42vh}
-body.raon .dock,body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .cltog{display:none!important}
+body.raon #bMenu,body.raon #bComp,body.raon #mpHint{display:none!important}body.raon .dock{grid-template-columns:1fr;justify-items:center}body.raon:has(.sheet.open) .rabar{display:none}body.raon #sim .sgrp:has([data-cmp]),body.raon #sim .sgrp:has([data-split]),body.raon #sSplit{display:none!important}
+body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .cltog{display:none!important}
 #raXRui{position:fixed;inset:0;z-index:2147483500;pointer-events:none;font-family:Inter,sans-serif;color:#fff}#raXRui>*{pointer-events:auto}
 #raXRui .rxtop{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(4,10,16,.7);font-size:14px;text-align:center;max-width:88vw}
 #raXRui .rxbot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(4,10,16,.7)}
@@ -377,7 +378,7 @@ body.raon .dock,body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #c
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-65</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-66</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1178,11 +1179,11 @@ function svAuto(k){const on=(st.split&&pairA().includes("globe"))||(st.mode==="d
  else SV.anim={lg:Math.log(eR*5.5),pitch:16*D,yaw:side,rate:1.4}}
 function setTrail(v){st.L.trail=v;$("sTrail").setAttribute("aria-pressed",v);if(!v)trClear()}
 $("sTrail").onclick=()=>setTrail(!st.L.trail);
-function setSplit(k){if(k==="off"){st.split=false}else{st.split=true;st.pair=k;discInit();if(k!=="sd"&&SV.lg<Math.log(svRad("ter")*3)){SV.anim=null;SV.lg=Math.log(svRad("ter")*6)}}$("sSplit").setAttribute("aria-pressed",st.split);applyLayout()}
+function setSplit(k){if(RA.on&&k!=="off")return;if(k==="off"){st.split=false}else{st.split=true;st.pair=k;discInit();if(k!=="sd"&&SV.lg<Math.log(svRad("ter")*3)){SV.anim=null;SV.lg=Math.log(svRad("ter")*6)}}$("sSplit").setAttribute("aria-pressed",st.split);applyLayout()}
 document.querySelectorAll("[data-split]").forEach(b=>b.onclick=()=>{setSplit(b.dataset.split);panel(null)});
 // Comparações prontas: as duas estruturas lado a lado, no mesmo relógio
 function svSide(pitch){const S=svState(compute()),e=nrm(S.E);SV.anim=null;SV.yaw=Math.atan2(-e[1],-e[0]);SV.pitch=pitch}
-function compare(k){setSplit("dg");svFocus(k==="year"?"sun":"ter",true);panel(null);st.play=true;st.year=false;trClear();const eR=svRad("ter");
+function compare(k){if(RA.on){toast("As comparações lado a lado ficam fora da realidade aumentada. Toque em Sair para usá-las.");return}setSplit("dg");svFocus(k==="year"?"sun":"ter",true);panel(null);st.play=true;st.year=false;trClear();const eR=svRad("ter");
  if(k==="day"){st.speed=3600;svSide(18*D);SV.lg=Math.log(eR*5.5);setTrail(true);toast("Um dia: no disco, o Sol circula sobre o mapa; no globo, a Terra gira uma vez (23 h 56 min) e o seu local entra e sai da luz.")}
  else if(k==="year"){st.year=true;svSide(28*D);SV.lg=Math.log(Math.hypot(...svState(compute()).E)*2.4);setTrail(true);toast("Estações (15 dias por segundo): no disco, o caminho do Sol se abre e fecha entre os trópicos; no globo, o eixo inclinado aponta sempre para o mesmo lado enquanto a Terra contorna o Sol.")}
  else if(k==="moon"){st.speed=86400;const S=svState(compute());SV.anim=null;SV.pitch=72*D;SV.lg=Math.log(svMoonD(compute().mo)*3.4);setTrail(false);toast("Fases da Lua (1 dia por segundo): no globo, a Lua contorna a Terra e a parte iluminada é sempre a voltada para o Sol.")}
