@@ -382,7 +382,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-76</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-77</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1980,22 +1980,24 @@ function trkSim(P,Q){let idx=P.map((_,i)=>i);for(let pass=0;pass<3;pass++){if(id
   const res=idx.map(i=>{const px=P[i][0]-pcx,py=P[i][1]-pcy;return Math.hypot(a*px-b*py+qcx-Q[i][0],b*px+a*py+qcy-Q[i][1])}),md=[...res].sort((x,y)=>x-y)[res.length>>1],lim=Math.max(0.8,md*2.5);
   const keep=idx.filter((_,k)=>res[k]<=lim);if(pass===2||keep.length===idx.length)return{a,b,pcx,pcy,qcx,qcy,inl:keep};idx=keep}return null}
 function trkFix(sx,sy){const g=trkGray();if(!g){toast("A câmera ainda não está pronta.");return}const P=trkPyr(g,TRK.w,TRK.h);TRK.ax=sx/TRK.k;TRK.ay=sy/TRK.k;TRK.s=1;TRK.bad=0;
- TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];toast("Pouca textura aqui para fixar. Leve o modelo para um ponto com desenho, borda ou objeto e toque de novo.");return}
- TRK.prev=P;TRK.fixed=true;TRK.vt=$("camV").currentTime;RA.B0=RA.B;raModoUI();toast("Modelo fixado. Ande em volta dele mantendo o ponto na imagem.")}
+ TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];toast("Pouca textura aqui para fixar. Aponte a mira para um ponto com desenho, borda ou objeto e toque de novo.");return}
+ TRK.prev=P;TRK.fixed=true;TRK.vt=$("camV").currentTime;RA.B0=RA.B;raModoUI();toast("Modelo fixado. Ande em volta: de longe ele fica menor, de perto, maior.")}
 function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h);
  const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1]);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
  const T=op.length>=4?trkSim(op,np):null;
- if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;TRK.s=clamp(TRK.s*Math.hypot(T.a,T.b),0.15,6);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
+ if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;
+  const I=T.inl,rs=[];for(let a=0;a<I.length&&rs.length<120;a++)for(let b=a+1;b<I.length&&rs.length<120;b+=1+(a%3)){const P0=op[I[a]],P1=op[I[b]],d0=Math.hypot(P0[0]-P1[0],P0[1]-P1[1]);if(d0<6)continue;const Q0=np[I[a]],Q1=np[I[b]];rs.push(Math.hypot(Q0[0]-Q1[0],Q0[1]-Q1[1])/d0)}
+  rs.sort((x,y)=>x-y);const sc=rs.length>=5?rs[rs.length>>1]:Math.hypot(T.a,T.b);TRK.s=clamp(TRK.s*clamp(sc,0.85,1.18),0.12,8);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
  if(TRK.pts.length<22){const rad=Math.max(14,Math.min(TRK.w,TRK.h)*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
  TRK.prev=P;const out=TRK.ax<-TRK.w*0.15||TRK.ax>TRK.w*1.15||TRK.ay<-TRK.h*0.15||TRK.ay>TRK.h*1.15;
- if(TRK.bad>45||out){trkReset();raModoUI();toast(out?"O ponto saiu da imagem. Ajuste o modelo e toque em Fixar aqui de novo.":"Perdi o ponto (imagem sem textura ou movimento rápido). Toque em Fixar aqui de novo.")}}
+ if(TRK.bad>45||out){trkReset();raModoUI();toast(out?"O ponto saiu da imagem. Aponte a mira e toque em Fixar aqui de novo.":"Perdi o ponto (imagem sem textura ou movimento rápido). Toque em Fixar aqui de novo.")}}
 // coloca o ponto do modelo onde o rastreador está e aplica a escala (chegar perto aumenta)
 function raFixCam(V){const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
  const f2=nrm([W0.f[0]-dx/Ff*W0.r[0]+dy/Ff*W0.u[0],W0.f[1]-dx/Ff*W0.r[1]+dy/Ff*W0.u[1],W0.f[2]-dx/Ff*W0.r[2]+dy/Ff*W0.u[2]]),k=dot(W0.r,f2),r2=nrm([W0.r[0]-k*f2[0],W0.r[1]-k*f2[1],W0.r[2]-k*f2[2]]),u2=cross(r2,f2);
  return Object.assign({},W0,{f:f2,r:r2,u:u2,Ff})}
-function raOrbit(V){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
- let da=hd(A)-hd(B);da=Math.atan2(Math.sin(da),Math.cos(da));const de=el(A)-el(B),G=!!V.Crel;
- const ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
+function raOrbit(V,dev=true){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
+ let da=dev?hd(A)-hd(B):0;da=Math.atan2(Math.sin(da),Math.cos(da))-(RA.yo||0);const de=(dev?el(A)-el(B):0)+(RA.po||0),G=!!V.Crel;
+ const ro=dev?Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]):0,cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
  if(!G){// Disco: o conjunto gira em volta do eixo do disco (o disco fica no mesmo lugar da tela) e a inclinação gira em volta do ponto mirado
   const ca=Math.cos(da),sa=Math.sin(da),Rz=v=>[v[0]*ca-v[1]*sa,v[0]*sa+v[1]*ca,v[2]],rot=(v,k,t)=>{const c=Math.cos(t),s2=Math.sin(t),kv=cross(k,v),kd=dot(k,v);return[v[0]*c+kv[0]*s2+k[0]*kd*(1-c),v[1]*c+kv[1]*s2+k[1]*kd*(1-c),v[2]*c+kv[2]*s2+k[2]*kd*(1-c)]};
   let C=Rz(V.C),T=Rz(V.T),f=Rz(V.f),r=Rz(V.r),u=Rz(V.u);const e0=Math.asin(clamp(-f[2],-1,1)),e1=clamp(e0+de,Math.min(6*D,e0),Math.max(89*D,e0)),t=-(e1-e0);
@@ -2004,7 +2006,7 @@ function raOrbit(V){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>M
  const az=Math.atan2(rel[1],rel[0])+da,lo=-82*D,hi=82*D,e0=Math.asin(clamp(rel[2]/d,-1,1)),e1=clamp(e0+de,Math.min(lo,e0),Math.max(hi,e0)),ce=Math.cos(e1);
  const n=[ce*Math.cos(az)*d,ce*Math.sin(az)*d,Math.sin(e1)*d],f=nrm(n.map(x=>-x)),r=nrm(cross(f,[0,0,1])),u=cross(r,f);
  const[r2,u2]=roll(r,u);return Object.assign({},V,{f,r:r2,u:u2,Crel:n})}
-function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;if(RA.modo==="fixar")return raFixCam(V);if(RA.orbit)return raOrbit(V);const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
+function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;if(RA.modo==="fixar")return raFixCam(V);if(RA.orbit)return raOrbit(V);if(RA.yo||RA.po)V=raOrbit(V,false);const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
  // onde o modelo deve aparecer na tela (pela lente do celular) e o giro em volta do eixo de visão
  const Fp=Hh*0.95,dx=dot(a,B.r)/dz*Fp,dy=-dot(a,B.u)/dz*Fp,ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),c=Math.cos(ro),sn=Math.sin(ro),Ff=V.Ff;
  const r1=[c*V.r[0]+sn*V.u[0],c*V.r[1]+sn*V.u[1],c*V.r[2]+sn*V.u[2]],u1=[-sn*V.r[0]+c*V.u[0],-sn*V.r[1]+c*V.u[1],-sn*V.r[2]+c*V.u[2]];
@@ -2015,11 +2017,11 @@ async function raStart(){if(RA.on)return;if(st.split)$("mDual").click();if(st.mo
  try{if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){const r=await DeviceOrientationEvent.requestPermission();if(r!=="granted")toast("Sem os sensores, o modelo não fica parado na sala: arraste para girar.")}}catch(e){}
  const ok=await camStart();if(!ok)return;
  RA.keep={gcons:st.L.gcons,gname:st.L.gname,wx:st.L.wx};st.L.gcons=false;st.L.gname=false;st.L.wx=false;
- RA.on=true;RA.B0=null;RA.B=null;RA.e=null;document.body.classList.add("raon");if(MODEL()==="globe")raGlobeFrame();addEventListener("deviceorientation",raOri,true);
+ RA.on=true;RA.B0=null;RA.B=null;RA.e=null;RA.yo=RA.po=0;document.body.classList.add("raon");if(MODEL()==="globe")raGlobeFrame();addEventListener("deviceorientation",raOri,true);
  $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");raModoUI();
  const a=document.createElement("a");RA.ql=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));$("raMesa").hidden=!RA.ql;if(RA.ql){raMesaLabel();RA.mesa.t0=performance.now()}
  RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;try{const r=await fetch("lib/three/three.module.js",{method:"HEAD",cache:"no-store"});if(!r.ok)throw 0}catch(e){RA.ql=RA.xr=false;$("raMesa").hidden=$("raXR").hidden=true}
- toast((RA.modo==="fixar"?"Realidade aumentada: arraste o modelo para onde quiser, ajuste o tamanho com a pinça e toque em Fixar aqui. Depois ande em volta dele.":RA.orbit?"Realidade aumentada: ande em volta do modelo apontando o celular para ele, ou incline para ver de cima; pinça para aproximar.":"Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema.")+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
+ toast((RA.modo==="fixar"?"Realidade aumentada: aponte a mira para onde quer o modelo, ajuste o tamanho com a pinça e toque em Fixar aqui. Depois ande em volta dele.":RA.orbit?"Realidade aumentada: ande em volta do modelo apontando o celular para ele, ou incline para ver de cima; pinça para aproximar.":"Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema.")+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
  window.pcEvento&&pcEvento("ra-camera")}
 // Globo na RA: o modelo inteiro na frente de quem olha, a uma distância de "objeto na sala"
 function raGlobeFrame(){const o=compute(),f=SV.focus||"ter";SV.anim=null;SV.fb=1;SV.fprev=f;SV.pitch=28*D;
@@ -2090,19 +2092,21 @@ async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{cons
 async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
 $("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;
-// antes de fixar: arrastar com um dedo leva o modelo para onde a pessoa quer (pinça continua aproximando); o botão "Fixar aqui" prende
-{const skip=t=>t&&t.closest&&t.closest("button,a,.card,.sheet,.rabar,.dock,input,#svFoc,.ramodo,#raFix");let n=0;
- addEventListener("pointerdown",e=>{if(!RA.on||RA.modo!=="fixar"||TRK.fixed)return;if(skip(e.target))return;n++;if(n>1){TRK.drag=null;return}TRK.drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:TRK.px??W/2,py:TRK.py??Hh/2,mv:false}},true);
- addEventListener("pointermove",e=>{const d=TRK.drag;if(!d||e.pointerId!==d.id||n>1)return;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>4)d.mv=true;TRK.px=clamp(d.px+e.clientX-d.x,20,W-20);TRK.py=clamp(d.py+e.clientY-d.y,90,Hh-150);e.stopPropagation();e.preventDefault()},true);
- const up=e=>{if(n>0)n--;if(TRK.drag&&e.pointerId===TRK.drag.id){if(TRK.drag.mv)e.stopPropagation();TRK.drag=null}};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
-$("raFix").onclick=()=>{if(TRK.fixed){trkReset();raModoUI();toast("Modelo solto. Arraste para outro lugar e toque em Fixar aqui.");return}trkFix(TRK.px??W/2,TRK.py??Hh/2)};
+// Gestos na RA (como nos visualizadores 3D): um dedo gira a vista em volta do modelo (de lado e de cima), a pinça aumenta ou diminui.
+// Com o modelo fixado, um dedo não mexe em nada: quem manda é o movimento do celular (a pinça continua ajustando o tamanho).
+{const skip=t=>t&&t.closest&&t.closest("button,a,.card,.sheet,.rabar,.dock,input,#svFoc,.ramodo,#raFix,.top");let d=null;
+ addEventListener("pointerdown",e=>{if(!RA.on||skip(e.target))return;if(d&&d.id!==e.pointerId){d.multi=true;return}d={id:e.pointerId,x:e.clientX,y:e.clientY,yo:RA.yo||0,po:RA.po||0,mv:false,multi:false}},true);
+ addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id||d.multi||!RA.on)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.mv&&Math.hypot(dx,dy)>6)d.mv=true;if(!d.mv)return;
+  e.stopPropagation();e.preventDefault();clearTimeout(holdT);if(gest)gest.moved=true;if(RA.modo==="fixar"&&TRK.fixed)return;RA.yo=d.yo+dx*0.008;RA.po=clamp(d.po+dy*0.006,-1.3,1.3)},true);
+ const up=e=>{if(d&&e.pointerId===d.id)d=null};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
+$("raFix").onclick=()=>{if(TRK.fixed){trkReset();raModoUI();toast("Modelo solto. Aponte a mira para outro lugar e toque em Fixar aqui.");return}trkFix(TRK.px??W/2,TRK.py??Hh/2)};
 const RAMODOS=["contornar","fixar","olhar"],RAMODO_T={contornar:"contornar",fixar:"fixar no ponto",olhar:"olhar em volta"};
 function raSetModo(m){RA.modo=m;RA.orbit=m!=="olhar";RA.B0=null;RA.lost=0;trkReset();try{localStorage.setItem("planetarium-ra-modo",m)}catch(e){}raModoUI()}
 function raModoUI(){const b=$("raModo"),m=$("mAR").getBoundingClientRect();b.hidden=!RA.on;b.style.top=Math.round(m.bottom+8)+"px";b.innerHTML="Modo: <b>"+RAMODO_T[RA.modo]+"</b>";$("raMira").hidden=!(RA.on&&RA.modo==="fixar"&&!TRK.fixed);const fb=$("raFix");fb.hidden=!(RA.on&&RA.modo==="fixar");fb.textContent=TRK.fixed?"Soltar":"📌 Fixar aqui";fb.classList.toggle("on",TRK.fixed)}
 $("raModo").onclick=()=>{const m=RAMODOS[(RAMODOS.indexOf(RA.modo)+1)%RAMODOS.length];raSetModo(m);
- toast(m==="contornar"?"Contornar: o modelo fica no centro. Ande em volta dele apontando o celular para ele, ou incline para ver de cima.":m==="fixar"?"Fixar no ponto: arraste o modelo para onde quiser (pinça para o tamanho), aponte para o chão ou a mesa e toque em Fixar aqui. Depois ande em volta dele.":"Olhar em volta: o modelo fica parado na sala. Gire o celular para olhar ao redor.")};
+ toast(m==="contornar"?"Contornar: o modelo fica no centro. Ande em volta dele apontando o celular para ele, ou incline para ver de cima.":m==="fixar"?"Fixar no ponto: aponte a mira para o chão ou a mesa, ajuste o tamanho com a pinça e gire com um dedo; depois toque em Fixar aqui e ande em volta, de longe ou de perto.":"Olhar em volta: o modelo fica parado na sala. Gire o celular para olhar ao redor.")};
 try{const m=localStorage.getItem("planetarium-ra-modo");if(RAMODOS.includes(m)){RA.modo=m;RA.orbit=m!=="olhar"}}catch(e){}
-$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;if(RA.modo==="fixar"){trkReset();raModoUI();toast("Modelo solto. Arraste para onde quiser e toque em Fixar aqui.");return}toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
+$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;RA.yo=RA.po=0;if(RA.modo==="fixar"){trkReset();raModoUI();toast("Modelo solto. Aponte a mira para outro lugar e toque em Fixar aqui.");return}toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
 $("raMesa").onclick=e=>{if(raMesaOk()){RA.qlo=true;camStop();window.pcEvento&&pcEvento("ra-mesa");return}e.preventDefault();raMesa()};$("raXR").onclick=raXR;
 // convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
 (()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
