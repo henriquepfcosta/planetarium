@@ -193,13 +193,21 @@ export async function usdzBytes(D) {
   const scene = new THREE.Scene();
   scene.add(buildScene(D));
   scene.updateMatrixWorld(true);
-  const ex = new USDZExporter();
-  return ex.parseAsync(scene, {
+  const opt = {
     quickLookCompatible: true,
     includeAnchoringProperties: true,
     ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: "horizontal" } },
     maxTextureSize: 2048,
-  });
+  };
+  try {
+    return await new USDZExporter().parseAsync(scene, opt);
+  } catch (e) {
+    // se o navegador recusar ler alguma imagem, exporta o modelo mesmo assim, só com as cores (sem as fotos)
+    if (!e || e.name !== "SecurityError") throw e;
+    console.warn("RA: imagens recusadas pelo navegador, exportando sem texturas", e);
+    scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) { if (m.map) { m.map = null; m.color.set(m.name === "lua" ? 0x9a9a9a : 0x3a6fb0); m.needsUpdate = true; } } });
+    return new USDZExporter().parseAsync(scene, opt);
+  }
 }
 
 export async function usdzURL(D) {
