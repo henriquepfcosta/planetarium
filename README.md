@@ -142,6 +142,18 @@ Ao abrir, o app usa o GPS (se a permissão já foi dada) e mostra o nome da cida
 
 No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona offline depois da primeira visita).
 
+## Realidade aumentada
+
+Botão **Câmera RA** (abaixo de "Lado a lado"), no Disco 3D e no Globo:
+
+- **Câmera RA** (iPhone e Android): a câmera abre ao fundo e o modelo fica "parado" na sala, seguindo os sensores de orientação (a câmera virtual do modelo gira junto com o celular, então nada é cortado nas bordas). O zoom até as cidades com imagem de satélite e o **Centro** (Terra, Sol, Lua) do Globo continuam disponíveis. Pinça para aproximar e entrar no sistema, arrastar para girar e tocar nos astros funcionam como antes. **Recentrar** põe o modelo de novo na sua frente. A gravação de tela grava a câmera com o modelo.
+- **Pôr na mesa** (Android, Chrome com ARCore): realidade aumentada completa (WebXR). Aponte para a mesa ou o chão, toque para colocar e ande em volta; − / + mudam o tamanho e ↻ gira.
+- **Ver na sua mesa** (iPhone, Safari): o app monta o modelo do momento e abre no visualizador de RA da Apple (AR Quick Look), pousado na mesa:
+  - **Disco:** o mesmo enquadramento do Disco 3D: mapa com o dia e a noite, anel das horas (I–XII), cerca de 200 cidades com nome, "Você" no seu local, o domo com as estrelas, as linhas e os nomes das constelações, o Sol e a Lua na altura do modelo.
+  - **Globo:** segue o **Centro** escolhido no app: *Terra* (Terra grande com o dia e a noite, o eixo inclinado, o seu local, a Lua e a direção do Sol), *Lua* (a mesma cena centrada na Lua) ou *Sol* (o Sistema Solar com as posições de hoje).
+
+A cena 3D fica em `ra/ra.js` (three.js r165, em `lib/three/`, licença MIT; versão escolhida por funcionar no Safari do iOS 15 em diante), carregada só quando a RA é usada. No iPhone, a RA completa dentro da página não é liberada pelo Safari; por isso a mesa usa o AR Quick Look.
+
 ## Página de apresentação, cadastro e visitas
 
 - **`index.html`** é a página de apresentação (o que o link da bio abre): recursos, como adicionar à tela de início e o formulário opcional de novidades (nome + e-mail, com consentimento). O app em si fica em **`app.html`**; quem já tem o app na tela de início continua abrindo direto o app.
