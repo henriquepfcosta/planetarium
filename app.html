@@ -146,11 +146,12 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
 #raArrow{position:fixed;left:0;top:0;z-index:59;pointer-events:none}
-.rabar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(4,10,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rabar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(4,10,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rabar button,#raXRui button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
 .rabar a{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);-webkit-touch-callout:none}.rabar a img{display:block;height:18px}
 .rabar button.x,#raXRui button.x{background:#ffd98a;color:#1a1204;border-color:transparent}
-body.raon #app,body.raon{background:transparent!important}body.raon .dock,body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .cltog{display:none!important}
+body.raon #app,body.raon{background:transparent!important}body.raon .bottom{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}body.raon .card{max-height:42vh}
+body.raon .dock,body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .cltog{display:none!important}
 #raXRui{position:fixed;inset:0;z-index:2147483500;pointer-events:none;font-family:Inter,sans-serif;color:#fff}#raXRui>*{pointer-events:auto}
 #raXRui .rxtop{position:absolute;top:calc(env(safe-area-inset-top) + 18px);left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:14px;background:rgba(4,10,16,.7);font-size:14px;text-align:center;max-width:88vw}
 #raXRui .rxbot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 28px);left:50%;transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(4,10,16,.7)}
@@ -376,7 +377,7 @@ body.raon #app,body.raon{background:transparent!important}body.raon .dock,body.r
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-64</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-65</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1080,7 +1081,7 @@ function info(o){const s=st.sel;if(!s){$("info").hidden=true;return}$("info").hi
   rows=[["Coordenadas",`${latT(P.lat)} · ${lonT(P.lon)}`],["Distância no disco até o Sol",`${Math.round(Math.hypot(sd[0]-pd[0],sd[1]-pd[1])*RKM).toLocaleString("pt-BR")} km`],["Sol neste ponto",`${nf(altOf(P.lat,P.lon,o.sp))}° de altura`]];
   acts=[["move","Mover observador para cá",1],["sky","Ver o céu daqui"],["cancel","Cancelar"]]}
  else if(s.kind==="obs"){h=st.obs.name;rows=[["Coordenadas",`${latT(st.obs.lat)} · ${lonT(st.obs.lon)}`],["Sol aqui",`${nf(o.sun.alt)}° de altura`]];note="Para mudar o observador de lugar, segure o dedo sobre qualquer ponto do disco.";acts=[["sky","Ver o céu daqui",1]];if(away())acts.push(["home",`Voltar para ${st.home.name}`])}
- else if(CAT.ready){const i=s.i,q=[CAT.v[i*3],CAT.v[i*3+1],CAT.v[i*3+2]],E=[dot(o.Mq[0],q),dot(o.Mq[1],q),dot(o.Mq[2],q)],al=Math.asin(clamp(E[2],-1,1))*R2D,az=(Math.atan2(E[0],E[1])*R2D+360)%360;
+ else if(CAT.ready){if(!(s.i>=0&&s.i*3<CAT.v.length)){st.sel=null;$("info").hidden=true;return}const i=s.i,q=[CAT.v[i*3],CAT.v[i*3+1],CAT.v[i*3+2]],E=[dot(o.Mq[0],q),dot(o.Mq[1],q),dot(o.Mq[2],q)],al=Math.asin(clamp(E[2],-1,1))*R2D,az=(Math.atan2(E[0],E[1])*R2D+360)%360;
   const dec=Math.asin(clamp(q[2],-1,1))*R2D,ra=(Math.atan2(q[1],q[0])*R2D+360)%360,g=gmst(jdOf(st.t)),bv=CAT.bv[i],T=Math.round(4600*(1/(0.92*bv+1.7)+1/(0.92*bv+0.62))/100)*100;
   const cor=bv<0?"azulada":bv<0.3?"branco-azulada":bv<0.6?"branca":bv<0.85?"amarela":bv<1.35?"alaranjada":"avermelhada",ds=CAT.des[i],ab=ds?ds.split(" ").pop():null,con=(ab&&CAT.conName[ab])||nearestCon(q);
   const fi=st.obs.lat*D,de=dec*D,cH=(Math.sin(-0.57*D)-Math.sin(fi)*Math.sin(de))/(Math.cos(fi)*Math.cos(de));let rs;
@@ -1713,7 +1714,7 @@ function drawSolar(o,dt){const gl=G3.ok!==false&&g3Init()?G3.gl:null;domeInit();
  {const cE=[V.Crel[0]-pE[0],V.Crel[1]-pE[1],V.Crel[2]-pE[2]],behindE=v=>{const t=dot(cE,v);if(t>=0)return false;const x=cE[0]-t*v[0],y=cE[1]-t*v[1],z=cE[2]-t*v[2];return Math.hypot(x,y,z)<eRad*1.04};
   const hidQ=q=>!q.ok||q.z<=0||!onScreen(q)||(sunP.ok&&Math.hypot(q.sx-sunP.sx,q.sy-sunP.sy)<V.Ff*svSunR()/sunP.z+4),hidV=v=>{const q=skyP(v);return hidQ(q)||behindE(v)?null:q};
   if(SV.cons&&st.L.gcons){ctx.textAlign="center";for(const c of SV.cons){const q=hidV(c.lab);if(!q)continue;text(c.name.toUpperCase(),q.sx,q.sy,"rgba(120,200,185,.55)",9,600,9)}ctx.textAlign="left"}
-  const ST2=svStars();if(ST2&&dv.dome)ST2.forEach((s2,k)=>{const d=dv.dome.S[k];if(!d||d.m>3.3)return;const q=hidV(s2.v);if(!q)return;hits.push({x:q.sx,y:q.sy,kind:"star",i:d.i,m:d.m+3});const nm=CAT.names[d.i];if(st.L.gname&&nm&&d.m<2.25)text(nm,q.sx+4,q.sy-3,"rgba(225,232,245,.78)",10,500,6+d.m)});
+  const ST2=RA.on?null:svStars();if(ST2&&dv.dome)ST2.forEach((s2,k)=>{const d=dv.dome.S[k];if(!d||d.m>3.3)return;const q=hidV(s2.v);if(!q)return;hits.push({x:q.sx,y:q.sy,kind:"star",i:d.i,m:d.m+3});const nm=CAT.names[d.i];if(st.L.gname&&nm&&d.m<2.25)text(nm,q.sx+4,q.sy-3,"rgba(225,232,245,.78)",10,500,6+d.m)});
   if(SV.gx&&st.L.gcons)for(const g of SV.gx){const q=hidV(g.v);if(!q)continue;ctx.strokeStyle=g.c;ctx.globalAlpha=0.7;ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(q.sx,q.sy,9,4,-0.5,0,7);ctx.stroke();ctx.globalAlpha=1;text(g.n,q.sx+12,q.sy-2,g.c,10,600,5);text(g.s,q.sx+12,q.sy+10,"rgba(220,225,240,.7)",9,500,7)}}
  // cidades na Terra quando se aproxima (sem os nomes das camadas do mapa)
  if(eR2>220&&st.L.city&&!(st.L.et&&st.L.eo&&ET.nO>0)){const Rr=svEarthRot();drawCities(c=>{const n=Rr.f(svLL(c.lat,c.lon)),w=[pE[0]+n[0]*eRad,pE[1]+n[1]*eRad,pE[2]+n[2]*eRad];if(dot(n,[V.Crel[0]-w[0],V.Crel[1]-w[1],V.Crel[2]-w[2]])<=0)return null;const p=pr(w);return p.ok?[p.sx,p.sy,V.Ff*eRad/(p.z*6371)]:null})}
