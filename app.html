@@ -375,7 +375,7 @@ body.raon #app,body.raon{background:transparent!important}body.raon .dock,body.r
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-61</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-62</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1865,8 +1865,11 @@ function openWx(){const w=wxAt(st.t);$("wxTitle").textContent=`Tempo em ${st.obs
 // ---------- Câmera e calibração pelo céu ----------
 let CAMON=false,camStream=null;
 async function camStart(){if(CAMON)return true;if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Este navegador não dá acesso à câmera.");return false}
- try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});const v=$("camV");v.srcObject=camStream;v.hidden=false;try{await v.play()}catch(e){}CAMON=true;$("lCam").setAttribute("aria-pressed",true);return true}
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});camStream.getVideoTracks().forEach(t=>t.onended=()=>{if(camStream&&camStream.getVideoTracks().includes(t)){camStop();if(RA.on&&!document.hidden)setTimeout(raCamBack,400)}});const v=$("camV");v.srcObject=camStream;v.hidden=false;try{await v.play()}catch(e){}CAMON=true;$("lCam").setAttribute("aria-pressed",true);return true}
  catch(e){toast("Não foi possível abrir a câmera. Verifique se o site tem permissão para usar a câmera.");return false}}
+// RA: o visualizador da mesa (AR Quick Look) só libera o modo "RA" se a página soltar a câmera; ao voltar, a câmera do app é reaberta
+function raCamBack(){if(!RA.on||document.hidden)return;RA.ql=false;if(CAMON&&camStream&&camStream.getVideoTracks().some(t=>t.readyState==="live")){const v=$("camV");v.play&&v.play().catch(()=>{});return}camStop();camStart()}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&RA.on)setTimeout(raCamBack,300)});addEventListener("pageshow",()=>{if(RA.on)setTimeout(raCamBack,300)});addEventListener("focus",()=>{if(RA.on&&RA.ql)setTimeout(raCamBack,300)});addEventListener("pointerdown",()=>{if(RA.on&&RA.ql)raCamBack()},true);
 function camStop(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;CAMON=false;$("camV").hidden=true;$("camV").srcObject=null;$("lCam").setAttribute("aria-pressed",false)}
 async function ensureSensors(){if(st.sensors&&sens.got)return true;sens.off=null;sens.samp=[];await enableSensors();await new Promise(r=>setTimeout(r,1700));return st.sensors&&sens.got}
 const byT=n=>n==="Sol"?"pelo Sol":n==="Lua"?"pela Lua":"por "+n;
@@ -1992,7 +1995,7 @@ function raData(){const o=compute(),model=MODEL(),g0=gmst(jdOf(st.t));
   const mo=moon(st.t);return{model,focus:SV.focus||"ter",t:st.t,P,moon:{elon:mo.elon,elat:mo.elat},gmst:g0,eps:EPSR,earth:raEarthEq(o),obs:{lat:st.obs.lat,lon:st.obs.lon},place:st.obs.name}}
  const lum=b=>{const q=toDisc(b.lat,b.lon);return[q[0],q[1],st.H*1.6/RKM]};
  return{model,t:st.t,tex:raDiscTex(o),dome:raDomeTex(g0),RO:RA_RO,HD:dv.HD,sun:lum(o.sp),moon:lum(o.mo),ph:o.ph?o.ph.k:0.5,place:st.obs.name}}
-async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{const L=await raLib();await raPrep();const url=await L.usdzURL(raData());const a=document.createElement("a");a.rel="ar";a.href=url;a.download="planetarium.usdz";const im=document.createElement("img");a.appendChild(im);document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);window.pcEvento&&pcEvento("ra-mesa")}
+async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{const L=await raLib();await raPrep();const url=await L.usdzURL(raData());camStop();RA.ql=true;const a=document.createElement("a");a.rel="ar";a.href=url;a.download="planetarium.usdz";const im=document.createElement("img");a.appendChild(im);document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);window.pcEvento&&pcEvento("ra-mesa")}
  catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa"+(e&&e.message?` (${String(e.message).slice(0,90)})`:"")+".")}}
 async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
