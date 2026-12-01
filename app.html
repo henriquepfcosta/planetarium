@@ -146,6 +146,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
 #raArrow{position:fixed;left:0;top:0;z-index:59;pointer-events:none}
+#raMira{position:fixed;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:2px solid rgba(255,217,138,.95);box-shadow:0 0 0 2px rgba(0,0,0,.35);z-index:58;pointer-events:none}#raMira::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ffd98a}
 .ramodo{position:fixed;z-index:60;right:12px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(4,10,16,.78);color:var(--ink);font:600 12.5px Inter,sans-serif;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ramodo b{color:#ffd98a;font-weight:700}
 .rabar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(4,10,16,.78);border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .rabar button,#raXRui button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:var(--ink);font:600 13px Inter,sans-serif;white-space:nowrap}
@@ -187,7 +188,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
   </div>
   <div class="reticle" id="ret"><i></i><span id="aim">—</span></div>
   <div class="toast" id="toast"></div>
-<button id="raModo" class="ramodo" hidden aria-pressed="true"></button><div id="raArrow" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="rgba(4,10,16,.7)" stroke="#ffd98a" stroke-width="2"/><path d="M14 22h15M23 15l7 7-7 7" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<button id="raModo" class="ramodo" hidden></button><div id="raMira" hidden aria-hidden="true"></div><div id="raArrow" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="rgba(4,10,16,.7)" stroke="#ffd98a" stroke-width="2"/><path d="M14 22h15M23 15l7 7-7 7" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <div class="rabar" id="raBar" role="toolbar" aria-label="Realidade aumentada" hidden><button id="raRe">Centralizar</button><a id="raMesa" rel="ar" href="#" hidden><img id="raMesaI" alt="Ver na sua mesa"></a><button id="raXR" hidden>Pôr na mesa</button><button id="raOff" class="x">Sair</button></div>
 <div id="raXRui" hidden><div class="rxtop"><span id="raXRmsg">Aponte para a mesa ou o chão e toque para colocar</span></div><div class="rxbot"><button id="raXm">−</button><button id="raXr">↻</button><button id="raXp">+</button><button id="raXoff" class="x">Sair</button></div></div>
 <div class="igcard" id="igCard" role="dialog" aria-label="Siga no Instagram" hidden><div style="flex:1"><b>Curtindo o Planetarium?</b>Siga @planetarium_app para ver eclipses, superluas e novidades.</div><a class="go" id="igGo" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener">Seguir</a><button class="no" id="igNo" aria-label="Agora não">×</button></div>
@@ -379,7 +380,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-70</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-71</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1918,7 +1919,7 @@ for(const id of["pixCopy","pixKey"])$(id).onclick=()=>{const t=$(id).dataset.cop
 //    acompanhando os sensores de orientação; pinça, arrastar e tocar continuam funcionando.
 // 2) RA completa (WebXR, Android/Chrome): o modelo pousa na mesa e você anda em volta (ra/ra.js).
 // 3) "Ver na sua mesa" (iPhone): exporta o modelo do momento em USDZ para o visualizador de RA da Apple (ra/ra.js).
-const RA={orbit:true,mesa:{url:null,k:"",t:0,busy:false,t0:0},qlo:false,on:false,e:null,B0:null,B:null,keep:null,xr:false,ql:false};
+const RA={orbit:true,modo:"contornar",mesa:{url:null,k:"",t:0,busy:false,t0:0},qlo:false,on:false,e:null,B0:null,B:null,keep:null,xr:false,ql:false};
 function raOri(e){if(e.alpha==null&&e.beta==null)return;RA.e={a:e.alpha||0,b:e.beta||0,g:e.gamma||0}}
 function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
  const X=[ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,-cb*sg],Y=[-sa*cb,ca*cb,sb],Z=[ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,cb*cg];
@@ -1927,7 +1928,7 @@ function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.s
 // a câmera do modelo gira junto com o celular, a partir da posição em que a RA começou (ou foi recentrada):
 // o modelo fica parado na sala e é desenhado na tela inteira, sem cortes
 function raFrame(){try{raFrame0()}catch(e){console.warn(e)}try{raMesaTick()}catch(e){}}
-function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;return}
+function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;if(RA.modo==="fixar")try{trkStep()}catch(e){console.warn(e)}return}
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
@@ -1936,6 +1937,45 @@ function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;i
 function raCam(V){try{return raCam0(V)}catch(e){console.warn(e);return V}}
 // modo "contornar": o modelo fica preso no centro e o celular anda em volta dele.
 // Virar o celular para a esquerda (como quem caminha em volta, sempre olhando para o modelo) leva a vista para o lado; inclinar para baixo leva a vista para cima.
+// ---------- RA "fixar no ponto": o modelo acompanha um ponto do chão ou da mesa na imagem da câmera ----------
+// pontos de textura em volta do ponto escolhido são seguidos quadro a quadro (Lucas-Kanade em pirâmide); o grupo dá o deslocamento e a escala
+const TRK={fixed:false,k:3,c:null,x:null,w:0,h:0,prev:null,pts:[],ax:0,ay:0,s:1,bad:0,vt:-1};
+function trkReset(){TRK.fixed=false;TRK.prev=null;TRK.pts=[];TRK.s=1;TRK.bad=0;TRK.vt=-1}
+function trkGray(){const v=$("camV");if(!CAMON||!v.videoWidth)return null;const k=TRK.k,w=Math.max(16,Math.round(W/k)),h=Math.max(16,Math.round(Hh/k));
+ if(!TRK.c){TRK.c=document.createElement("canvas");TRK.x=TRK.c.getContext("2d",{willReadFrequently:true})}if(TRK.c.width!==w||TRK.c.height!==h){TRK.c.width=w;TRK.c.height=h;TRK.prev=null}
+ const sc=Math.max(W/v.videoWidth,Hh/v.videoHeight)/k,dw=v.videoWidth*sc,dh=v.videoHeight*sc;TRK.x.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh);
+ const P=TRK.x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=0.3*P[4*i]+0.59*P[4*i+1]+0.11*P[4*i+2];TRK.w=w;TRK.h=h;return g}
+function trkPyr(g,w,h){const L=[{g,w,h}];while(L.length<3&&L[L.length-1].w>=48){const p=L[L.length-1],w2=p.w>>1,h2=p.h>>1,o=new Float32Array(w2*h2);
+ for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const i=2*y*p.w+2*x;o[y*w2+x]=(p.g[i]+p.g[i+1]+p.g[i+p.w]+p.g[i+p.w+1])/4}L.push({g:o,w:w2,h:h2})}return L}
+function trkS(I,x,y){const w=I.w,h=I.h;x=x<0?0:x>w-1.001?w-1.001:x;y=y<0?0:y>h-1.001?h-1.001:y;const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*w+x0,g=I.g;return g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+w]*(1-fx)*fy+g[i+w+1]*fx*fy}
+function trkLK(A,B,x,y){const Rr=4;let gx=0,gy=0;for(let l=A.length-1;l>=0;l--){gx*=2;gy*=2;const I=A[l],J=B[l],q=1/(1<<l),px=x*q,py=y*q;let Gxx=0,Gxy=0,Gyy=0;const T=[],IX=[],IY=[];
+  for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const ix=(trkS(I,px+i+1,py+j)-trkS(I,px+i-1,py+j))/2,iy=(trkS(I,px+i,py+j+1)-trkS(I,px+i,py+j-1))/2;IX.push(ix);IY.push(iy);T.push(trkS(I,px+i,py+j));Gxx+=ix*ix;Gxy+=ix*iy;Gyy+=iy*iy}
+  const det=Gxx*Gyy-Gxy*Gxy;if(det<1)return null;let vx=gx,vy=gy;
+  for(let it=0;it<7;it++){let bx=0,by=0,k=0;for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++,k++){const d=T[k]-trkS(J,px+i+vx,py+j+vy);bx+=d*IX[k];by+=d*IY[k]}
+   const dx=(Gyy*bx-Gxy*by)/det,dy=(Gxx*by-Gxy*bx)/det;vx+=dx;vy+=dy;if(dx*dx+dy*dy<4e-4)break}gx=vx;gy=vy}
+ let e=0;for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++)e+=Math.abs(trkS(A[0],x+i,y+j)-trkS(B[0],x+i+gx,y+j+gy));if(e/81>22)return null;return[x+gx,y+gy]}
+function trkFind(I,cx,cy,rad,n,have){const w=I.w,g=I.g,c=[];let mx=0;const x0=Math.max(4,Math.round(cx-rad)),x1=Math.min(w-5,Math.round(cx+rad)),y0=Math.max(4,Math.round(cy-rad)),y1=Math.min(I.h-5,Math.round(cy+rad));
+ for(let y=y0;y<=y1;y+=2)for(let x=x0;x<=x1;x+=2){let a=0,b=0,d=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const k=(y+j)*w+x+i,ix=(g[k+1]-g[k-1])/2,iy=(g[k+w]-g[k-w])/2;a+=ix*ix;b+=ix*iy;d+=iy*iy}
+  const m=(a+d)/2-Math.sqrt(((a-d)/2)**2+b*b);if(m>mx)mx=m;c.push([m,x,y])}
+ c.sort((p,q)=>q[0]-p[0]);const out=[],near=(L,x,y)=>L.some(p=>(p[0]-x)**2+(p[1]-y)**2<30);for(const[m,x,y]of c){if(out.length>=n||m<Math.max(25,mx*0.03))break;if(near(out,x,y)||near(have,x,y))continue;out.push([x,y])}return out}
+function trkSim(P,Q){let idx=P.map((_,i)=>i);for(let pass=0;pass<3;pass++){if(idx.length<4)return null;let pcx=0,pcy=0,qcx=0,qcy=0;for(const i of idx){pcx+=P[i][0];pcy+=P[i][1];qcx+=Q[i][0];qcy+=Q[i][1]}const n=idx.length;pcx/=n;pcy/=n;qcx/=n;qcy/=n;
+  let sa=0,sb=0,sp=0;for(const i of idx){const px=P[i][0]-pcx,py=P[i][1]-pcy,qx=Q[i][0]-qcx,qy=Q[i][1]-qcy;sa+=px*qx+py*qy;sb+=px*qy-py*qx;sp+=px*px+py*py}if(sp<1e-6)return null;const a=sa/sp,b=sb/sp;
+  const res=idx.map(i=>{const px=P[i][0]-pcx,py=P[i][1]-pcy;return Math.hypot(a*px-b*py+qcx-Q[i][0],b*px+a*py+qcy-Q[i][1])}),md=[...res].sort((x,y)=>x-y)[res.length>>1],lim=Math.max(0.8,md*2.5);
+  const keep=idx.filter((_,k)=>res[k]<=lim);if(pass===2||keep.length===idx.length)return{a,b,pcx,pcy,qcx,qcy,inl:keep};idx=keep}return null}
+function trkFix(sx,sy){const g=trkGray();if(!g){toast("A câmera ainda não está pronta.");return}const P=trkPyr(g,TRK.w,TRK.h);TRK.ax=sx/TRK.k;TRK.ay=sy/TRK.k;TRK.s=1;TRK.bad=0;
+ TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.22,40,[]);if(TRK.pts.length<6){TRK.pts=[];toast("Pouca textura aqui para fixar. Aponte para um ponto com desenho, borda ou objeto e toque de novo.");return}
+ TRK.prev=P;TRK.fixed=true;TRK.vt=$("camV").currentTime;RA.B0=RA.B;raModoUI();toast("Modelo fixado. Ande em volta dele mantendo o ponto na imagem.")}
+function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h);
+ const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1]);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
+ const T=op.length>=4?trkSim(op,np):null;
+ if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;TRK.s=clamp(TRK.s*Math.hypot(T.a,T.b),0.15,6);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
+ if(TRK.pts.length<22){const rad=Math.max(14,Math.min(TRK.w,TRK.h)*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
+ TRK.prev=P;const out=TRK.ax<-TRK.w*0.15||TRK.ax>TRK.w*1.15||TRK.ay<-TRK.h*0.15||TRK.ay>TRK.h*1.15;
+ if(TRK.bad>45||out){trkReset();raModoUI();toast(out?"O ponto saiu da imagem. Aponte de novo e toque na tela para fixar.":"Perdi o ponto (imagem sem textura ou movimento rápido). Toque na tela para fixar de novo.")}}
+// coloca o ponto do modelo onde o rastreador está e aplica a escala (chegar perto aumenta)
+function raFixCam(V){const W0=raOrbit(V);if(!TRK.fixed)return W0;const dx=TRK.ax*TRK.k-W/2,dy=TRK.ay*TRK.k-Hh/2,Ff=W0.Ff*TRK.s;
+ const f2=nrm([W0.f[0]-dx/Ff*W0.r[0]+dy/Ff*W0.u[0],W0.f[1]-dx/Ff*W0.r[1]+dy/Ff*W0.u[1],W0.f[2]-dx/Ff*W0.r[2]+dy/Ff*W0.u[2]]),k=dot(W0.r,f2),r2=nrm([W0.r[0]-k*f2[0],W0.r[1]-k*f2[1],W0.r[2]-k*f2[2]]),u2=cross(r2,f2);
+ return Object.assign({},W0,{f:f2,r:r2,u:u2,Ff})}
 function raOrbit(V){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
  let da=hd(A)-hd(B);da=Math.atan2(Math.sin(da),Math.cos(da));const de=el(A)-el(B),G=!!V.Crel;
  const ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
@@ -1947,7 +1987,7 @@ function raOrbit(V){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>M
  const az=Math.atan2(rel[1],rel[0])+da,lo=-82*D,hi=82*D,e0=Math.asin(clamp(rel[2]/d,-1,1)),e1=clamp(e0+de,Math.min(lo,e0),Math.max(hi,e0)),ce=Math.cos(e1);
  const n=[ce*Math.cos(az)*d,ce*Math.sin(az)*d,Math.sin(e1)*d],f=nrm(n.map(x=>-x)),r=nrm(cross(f,[0,0,1])),u=cross(r,f);
  const[r2,u2]=roll(r,u);return Object.assign({},V,{f,r:r2,u:u2,Crel:n})}
-function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;if(RA.orbit)return raOrbit(V);const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
+function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;if(RA.modo==="fixar")return raFixCam(V);if(RA.orbit)return raOrbit(V);const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
  // onde o modelo deve aparecer na tela (pela lente do celular) e o giro em volta do eixo de visão
  const Fp=Hh*0.95,dx=dot(a,B.r)/dz*Fp,dy=-dot(a,B.u)/dz*Fp,ro=Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]),c=Math.cos(ro),sn=Math.sin(ro),Ff=V.Ff;
  const r1=[c*V.r[0]+sn*V.u[0],c*V.r[1]+sn*V.u[1],c*V.r[2]+sn*V.u[2]],u1=[-sn*V.r[0]+c*V.u[0],-sn*V.r[1]+c*V.u[1],-sn*V.r[2]+c*V.u[2]];
@@ -1962,12 +2002,12 @@ async function raStart(){if(RA.on)return;if(st.split)$("mDual").click();if(st.mo
  $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");raModoUI();
  const a=document.createElement("a");RA.ql=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));$("raMesa").hidden=!RA.ql;if(RA.ql){raMesaLabel();RA.mesa.t0=performance.now()}
  RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;try{const r=await fetch("lib/three/three.module.js",{method:"HEAD",cache:"no-store"});if(!r.ok)throw 0}catch(e){RA.ql=RA.xr=false;$("raMesa").hidden=$("raXR").hidden=true}
- toast((RA.orbit?"Realidade aumentada: ande em volta do modelo apontando o celular para ele, ou incline para ver de cima; pinça para aproximar.":"Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema.")+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
+ toast((RA.modo==="fixar"?"Realidade aumentada: aponte para o chão ou a mesa e toque na tela onde quer fixar o modelo. Depois ande em volta dele.":RA.orbit?"Realidade aumentada: ande em volta do modelo apontando o celular para ele, ou incline para ver de cima; pinça para aproximar.":"Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema.")+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
  window.pcEvento&&pcEvento("ra-camera")}
 // Globo na RA: o modelo inteiro na frente de quem olha, a uma distância de "objeto na sala"
 function raGlobeFrame(){const o=compute(),f=SV.focus||"ter";SV.anim=null;SV.fb=1;SV.fprev=f;SV.pitch=28*D;
  SV.lg=f==="sun"?Math.log(Math.hypot(...svState(o).E)*2.4):f==="moon"?Math.log(svMoonD(o.mo)*2.6):Math.log(svRad("ter")*7);const L=svLims();SV.lg=clamp(SV.lg,L[0]+0.2,L[1])}
-function raStop(){if(!RA.on)return;RA.on=false;$("raModo").hidden=true;removeEventListener("deviceorientation",raOri,true);document.body.classList.remove("raon");$("raArrow").hidden=true;
+function raStop(){if(!RA.on)return;RA.on=false;$("raModo").hidden=true;$("raMira").hidden=true;trkReset();removeEventListener("deviceorientation",raOri,true);document.body.classList.remove("raon");$("raArrow").hidden=true;
  $("raBar").hidden=true;$("mAR").setAttribute("aria-pressed","false");if(RA.keep){st.L.gcons=RA.keep.gcons;st.L.gname=RA.keep.gname;st.L.wx=RA.keep.wx;RA.keep=null}camStop();RA.qlo=false;if(RA.mesa.url){URL.revokeObjectURL(RA.mesa.url);RA.mesa.url=null;RA.mesa.k=""}$("raMesa").href="#"}
 // dados do modelo do momento para a cena 3D (ra/ra.js)
 // Terra em projeção equirretangular (para a esfera), com o dia e a noite do momento
@@ -2033,10 +2073,14 @@ async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{cons
 async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
 $("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;
-function raModoUI(){const b=$("raModo"),m=$("mAR").getBoundingClientRect();b.hidden=!RA.on;b.style.top=Math.round(m.bottom+8)+"px";b.setAttribute("aria-pressed",RA.orbit);b.innerHTML=RA.orbit?"Modo: <b>contornar</b>":"Modo: <b>olhar em volta</b>"}
-$("raModo").onclick=()=>{RA.orbit=!RA.orbit;RA.B0=null;RA.lost=0;try{localStorage.setItem("planetarium-ra-modo",RA.orbit?"contornar":"olhar")}catch(e){}raModoUI();
- toast(RA.orbit?"Contornar: o modelo fica no centro. Ande em volta dele apontando o celular para ele, ou suba o celular e incline para ver de cima.":"Olhar em volta: o modelo fica parado na sala. Gire o celular para olhar ao redor.")};
-try{RA.orbit=localStorage.getItem("planetarium-ra-modo")!=="olhar"}catch(e){}$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
+addEventListener("pointerdown",e=>{if(!RA.on||RA.modo!=="fixar"||TRK.fixed||!e.isPrimary)return;const t=e.target;if(t&&t.closest&&t.closest("button,a,.card,.sheet,.rabar,.dock,input,#svFoc,.top"))return;e.preventDefault();e.stopPropagation();trkFix(e.clientX,e.clientY)},true);
+const RAMODOS=["contornar","fixar","olhar"],RAMODO_T={contornar:"contornar",fixar:"fixar no ponto",olhar:"olhar em volta"};
+function raSetModo(m){RA.modo=m;RA.orbit=m!=="olhar";RA.B0=null;RA.lost=0;trkReset();try{localStorage.setItem("planetarium-ra-modo",m)}catch(e){}raModoUI()}
+function raModoUI(){const b=$("raModo"),m=$("mAR").getBoundingClientRect();b.hidden=!RA.on;b.style.top=Math.round(m.bottom+8)+"px";b.innerHTML="Modo: <b>"+RAMODO_T[RA.modo]+"</b>";$("raMira").hidden=!(RA.on&&RA.modo==="fixar"&&!TRK.fixed)}
+$("raModo").onclick=()=>{const m=RAMODOS[(RAMODOS.indexOf(RA.modo)+1)%RAMODOS.length];raSetModo(m);
+ toast(m==="contornar"?"Contornar: o modelo fica no centro. Ande em volta dele apontando o celular para ele, ou incline para ver de cima.":m==="fixar"?"Fixar no ponto: aponte para o chão ou a mesa (de preferência com alguma textura) e toque na tela onde quer o modelo. Depois ande em volta dele.":"Olhar em volta: o modelo fica parado na sala. Gire o celular para olhar ao redor.")};
+try{const m=localStorage.getItem("planetarium-ra-modo");if(RAMODOS.includes(m)){RA.modo=m;RA.orbit=m!=="olhar"}}catch(e){}
+$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;if(RA.modo==="fixar"){trkReset();raModoUI();toast("Toque na tela onde quer fixar o modelo.");return}toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
 $("raMesa").onclick=e=>{if(raMesaOk()){RA.qlo=true;camStop();window.pcEvento&&pcEvento("ra-mesa");return}e.preventDefault();raMesa()};$("raXR").onclick=raXR;
 // convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
 (()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
