@@ -261,7 +261,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <div class="mh">Experiências</div>
       <button class="tile" id="bGen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg><span>Criação · Gênesis 1</span></button>
       <a class="tile" id="bNews" href="index.html#novidades" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Novidades por e-mail</span></a>
-      <a class="tile" id="bApoie" href="index.html#apoie" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Apoie o projeto</span></a>
+      <button class="tile" id="bApoie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Apoie o projeto</span></button>
       <div class="mh">Tela</div>
       <button class="tile" id="bRec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="#ff5a5a" stroke="none"/></svg><span>Gravar vídeo</span></button>
       <button class="tile" id="bRot" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="2"/><path d="M7 4.5a8 8 0 0 1 9.5-.5"/><path d="m16.5 1.5 0 2.5-2.5.3"/></svg><span>Tela deitada</span></button>
@@ -314,6 +314,16 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
     </details>
     <div class="two"><button class="btn" id="tdSim">Simular o dia</button><button class="btn" id="tdClose">Fechar</button></div>
   </div>
+  <div class="sheet" id="pPix" role="dialog" aria-label="Apoie o projeto">
+    <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Apoie o Planetarium</h2>
+    <p style="margin:0">O app é gratuito, sem anúncios, e feito por uma pessoa só. Qualquer valor pelo Pix ajuda a criar novas funções e manter o projeto no ar. Obrigado! 💛</p>
+    <div style="display:flex;justify-content:center;margin:12px 0 4px"><img src="apresentacao/pix-qrcode.svg" alt="QR Code do Pix" width="200" height="200" style="width:200px;height:200px;border-radius:14px;background:#fff;padding:8px"></div>
+    <p class="small" style="text-align:center;margin:0">Chave Pix (e-mail): <b style="color:#e6edf7;user-select:all">henriquepfcosta@hotmail.com</b></p>
+    <p class="small" id="pixOk" role="status" aria-live="polite" style="text-align:center;min-height:18px;margin:4px 0 0;color:#7fd6c4"></p>
+    <div class="two"><button class="btn" id="pixCopy" data-copy="00020126490014br.gov.bcb.pix0127henriquepfcosta@hotmail.com5204000053039865802BR5908Henrique6006MURIAE62070503***63041DAF">Copiar copia e cola</button><button class="btn" id="pixKey" data-copy="henriquepfcosta@hotmail.com">Copiar chave</button></div>
+    <p class="small" style="text-align:center">No app do seu banco: Pix → Pix copia e cola. Você escolhe o valor.<br><a href="https://instagram.com/planetarium_app" target="_blank" rel="noopener" style="color:#ffd98a">Siga @planetarium_app no Instagram</a></p>
+    <div class="two"><button class="btn" id="pixClose" style="grid-column:1/-1">Fechar</button></div>
+  </div>
   <div class="sheet" id="pEcl" role="dialog" aria-label="Eclipses">
     <h2><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="12" r="6"/><path d="M14 6.6a6 6 0 1 1 0 10.8"/></svg>Próximos eclipses</h2>
     <p class="small">Calculados a partir das posições reais do Sol e da Lua. Toque em Simular para ver o eclipse antes de acontecer.</p>
@@ -346,7 +356,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-54</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-55</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1119,7 +1129,7 @@ $("q").oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>search(e.target.value),280
 const manualLoc=()=>{const la=parseFloat($("lat").value),lo=parseFloat($("lon").value);if(isFinite(la)&&isFinite(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180){st.obs={name:"Ponto escolhido",lat:la,lon:lo};setHome();placeName(la,lo,"Ponto escolhido").then(n=>{if(st.obs.lat===la&&st.obs.lon===lo){st.obs.name=n;setHome()}})}};
 $("lat").onchange=manualLoc;$("lon").onchange=manualLoc;
 $("height").oninput=e=>{st.H=+e.target.value;save()};$("gps").onclick=gps;
-function panel(id){if(id)$("mpHint").hidden=true;["pMenu","pTime","sheet","pEcl","pTide","pWx","pCurve","sim"].forEach(k=>$(k).classList.toggle("open",k===id));$("scrim").hidden=!id;$("scrim").classList.toggle("clear",id==="pMenu"||id==="sim"||LSC());mTogSync()}
+function panel(id){if(id)$("mpHint").hidden=true;["pMenu","pTime","sheet","pEcl","pTide","pWx","pCurve","sim","pPix"].forEach(k=>$(k).classList.toggle("open",k===id));$("scrim").hidden=!id;$("scrim").classList.toggle("clear",id==="pMenu"||id==="sim"||LSC());mTogSync()}
 $("scrim").onclick=()=>panel(null);$("bMenu").onclick=()=>panel($("pMenu").classList.contains("open")?null:"pMenu");const simOpen=()=>$("sim").classList.contains("open");const simToggle=()=>panel(simOpen()?null:"sim");$("bTime").onclick=simToggle;$("mpMore").onclick=simToggle;$("sClose").onclick=()=>panel(null);
 const SPDS=[1,60,600,3600,86400];
 {let seen=false;try{seen=localStorage.getItem("planetarium-simhint")==="1"}catch(e){}const done=()=>{$("mpHint").hidden=true;$("mp").classList.remove("pulse");try{localStorage.setItem("planetarium-simhint","1")}catch(e){}};
@@ -1874,6 +1884,8 @@ $("calUndo").onclick=()=>{sens.cal=0;sens.pcal=0;sens.calTs=0;sens.calBy="";save
 $("calPick").addEventListener("click",e=>{const b=e.target.closest("[data-cal]");if(!b)return;const o=compute();CAL.cur=calCands(o).find(c=>c.id===b.dataset.cal)||CAL.cur});
 $("mX").onclick=()=>panel(null);
 tog("lTide","tide");$("lTide").addEventListener("click",()=>{if(st.L.tide){if(st.mode==="disc"&&!st.split)toast("Marés no disco: azul = água acumulada (maré alta), areia = maré baixa.");else toast("Marés ligadas: veja o estado na barra de simulação ou abra a Tábua de marés.")}});
+$("bApoie").onclick=()=>{$("pixOk").textContent="";panel("pPix");window.pcEvento&&pcEvento("apoie-app")};$("pixClose").onclick=()=>panel(null);
+for(const id of["pixCopy","pixKey"])$(id).onclick=()=>{const t=$(id).dataset.copy,ok=()=>{$("pixOk").textContent=id==="pixCopy"?"Pix copia e cola copiado! Cole no app do seu banco.":"Chave copiada!";window.pcEvento&&pcEvento("pix-copiado-app")},fb=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();ok()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
 $("bTide").onclick=openTide;$("sTide").onclick=openTide;$("tdClose").onclick=()=>panel(null);
 $("tdSim").onclick=()=>{st.year=false;trClear();st.t=dayStart(st.t);st.speed=3600;st.play=true;if(!st.L.tide){st.L.tide=true;$("lTide").setAttribute("aria-pressed",true)}panel(null);toast("Simulando o dia a 1 hora por segundo. No Disco 3D, veja as duas marés altas girando com a Lua.")};
 const scrLand=()=>innerWidth>innerHeight;
@@ -2034,7 +2046,7 @@ function loop(now){const dt=Math.min(now-last,100);last=now;if(GEN.open)genStep(
   ctx.fillStyle="rgba(238,240,234,.35)";if(R.port)ctx.fillRect(0,Math.round(R.S.y*dpr)-1,cv.width,2);else ctx.fillRect(Math.round(R.S.x*dpr)-1,0,2,cv.height);
   if(A[1]==="sky"){$("ret").style.top=(R.S.y+RY)+"px";$("ret").style.left=(R.S.x+R.S.w/2)+"px"}const az=Math.atan2(cam.f[0],cam.f[1])*R2D;$("rose").setAttribute("transform",`rotate(${(-az).toFixed(1)} 32 32)`);for(const t of ROSE_T)t.setAttribute("transform",`rotate(${az.toFixed(1)} ${t.getAttribute("x")} ${+t.getAttribute("y")-3})`);
   recFrame();if(now-lastI>200){hud();info(o);simLbl(o);moonIcon(o);lastI=now}requestAnimationFrame(loop);return}
- {let tg=0;if(st.mode==="disc"){if($("pMenu").classList.contains("open"))tg=Math.min(300,W*0.84)/2;else if(LSC()){if(["pTime","sheet","pEcl","pTide","pWx","pCurve"].some(k=>$(k).classList.contains("open")))tg=-Math.min(420,W*0.56)/2;}}MOFF+=(tg-MOFF)*Math.min(1,dt/70);if(Math.abs(tg-MOFF)<0.5)MOFF=tg;DMG=GEN.open&&GEN.dmg?GEN.dmg:Hh<W&&Hh<560?{top:58,bot:66}:{top:Math.max(100,HDRB),bot:110+(!$("cvBar").hidden&&!CVDRAG.P.free?$("cvBar").offsetHeight+10:0)}}
+ {let tg=0;if(st.mode==="disc"){if($("pMenu").classList.contains("open"))tg=Math.min(300,W*0.84)/2;else if(LSC()){if(["pTime","sheet","pEcl","pTide","pWx","pCurve","pPix"].some(k=>$(k).classList.contains("open")))tg=-Math.min(420,W*0.56)/2;}}MOFF+=(tg-MOFF)*Math.min(1,dt/70);if(Math.abs(tg-MOFF)<0.5)MOFF=tg;DMG=GEN.open&&GEN.dmg?GEN.dmg:Hh<W&&Hh<560?{top:58,bot:66}:{top:Math.max(100,HDRB),bot:110+(!$("cvBar").hidden&&!CVDRAG.P.free?$("cvBar").offsetHeight+10:0)}}
  updateCam();const o=compute();satUpdate(o);trPush(o);st.hits=[];if(st.mode==="disc"){drawDisc(o,dt);drawMiniSky(o)}else if(st.mode==="fly"){drawFly(o,dt);if(st.mode==="fly"){const up=FL.anim!=null?FL.anim>=FLTOP:FL.h<=100;if(up)drawMiniSky(o);else drawMini(o)}}else{draw(o);drawMini(o);const az=Math.atan2(cam.f[0],cam.f[1])*R2D;$("ret").style.top=RY+"px";$("rose").setAttribute("transform",`rotate(${(-az).toFixed(1)} 32 32)`);for(const t of ROSE_T)t.setAttribute("transform",`rotate(${az.toFixed(1)} ${t.getAttribute("x")} ${+t.getAttribute("y")-3})`)}xfDraw();recFrame();if(now-lastI>200){hud();info(o);simLbl(o);moonIcon(o);lastI=now}requestAnimationFrame(loop)}
 syncLoc();requestAnimationFrame(loop);
 if("serviceWorker"in navigator&&location.protocol==="https:"&&!/claude/.test(location.hostname)){try{const had=!!navigator.serviceWorker.controller;let reloaded=false;
