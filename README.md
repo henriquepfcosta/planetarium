@@ -148,6 +148,7 @@ No celular, use "Adicionar à tela inicial" para abrir como app (PWA, funciona o
 - **`privacidade.html`**: política de privacidade (LGPD).
 - **`config.js`**: endereço do formulário (Google Planilhas via Apps Script) e código do contador de visitas GoatCounter (sem cookies). Vazio = desligado. Passo a passo em `docs/FORMULARIO.md`; o script da planilha está em `tools/formulario.gs`.
 - No app, menu **Experiências → Novidades por e-mail** leva ao formulário.
+- **Instagram no app:** menu Experiências → Siga no Instagram, e um convite discreto que aparece uma única vez, na 3ª vez que a pessoa abre o app (depois de 45 s, nunca durante gravação, Criação ou com uma janela aberta).
 - **Apoie o projeto** (`index.html#apoie`; no app, menu Experiências → Apoie o projeto abre uma janela própria, sem sair do app): chave Pix, botão de copiar o "Pix copia e cola" e QR Code (`apresentacao/pix-qrcode.svg`), gerados por `tools/pix_qrcode.py` sem bibliotecas externas: `python3 tools/pix_qrcode.py CHAVE NOME CIDADE apresentacao/pix-qrcode.svg`.
 
 ## Céu noturno realista

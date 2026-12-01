@@ -145,6 +145,11 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
 .welcome div{max-width:420px;display:grid;gap:14px;text-align:center}
 .welcome h1{margin:0;font:600 clamp(36px,9vw,52px)/1.05 "Chakra Petch",sans-serif;letter-spacing:.03em}
 .welcome p{margin:0;color:var(--mute);font-size:16px}
+.igcard{position:fixed;z-index:2147482000;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);width:min(92vw,380px);display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:18px;background:rgba(10,18,28,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(225,48,108,.45);box-shadow:0 10px 34px rgba(0,0,0,.5);font:500 13.5px Inter,sans-serif;color:#e6edf7}
+.igcard[hidden]{display:none}
+.igcard b{display:block;font-size:14.5px}
+.igcard .go{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(90deg,#833ab4,#e1306c,#fd9e48);color:#fff;font:700 13.5px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center}
+.igcard .no{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#a9b8cc;font-size:18px;line-height:1}
 .toast{position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;width:max-content;max-width:min(86vw,420px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 @media (orientation:landscape) and (max-height:560px){
@@ -169,6 +174,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
   </div>
   <div class="reticle" id="ret"><i></i><span id="aim">—</span></div>
   <div class="toast" id="toast"></div>
+<div class="igcard" id="igCard" role="dialog" aria-label="Siga no Instagram" hidden><div style="flex:1"><b>Curtindo o Planetarium?</b>Siga @planetarium_app para ver eclipses, superluas e novidades.</div><a class="go" id="igGo" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener">Seguir</a><button class="no" id="igNo" aria-label="Agora não">×</button></div>
   <div class="cltog eyebar" id="eyeBar" hidden><span id="eyeT">Mirante</span><button id="eyeDn">Descer ao chão</button><button id="eyeUp" aria-label="Subir">▲</button></div>
     <button class="cltog" id="clTog" aria-pressed="true" hidden aria-label="Ligar ou desligar as nuvens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18Z"/></svg><span>Nuvens</span></button>
   <div class="svfoc" id="svFoc" hidden><span>Centro</span><button data-f="ter" aria-pressed="true">Terra</button><button data-f="sun" aria-pressed="false">Sol</button><button data-f="moon" aria-pressed="false">Lua</button></div>
@@ -262,6 +268,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <button class="tile" id="bGen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg><span>Criação · Gênesis 1</span></button>
       <a class="tile" id="bNews" href="index.html#novidades" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Novidades por e-mail</span></a>
       <button class="tile" id="bApoie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>Apoie o projeto</span></button>
+      <a class="tile" id="bInsta" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8"/></svg><span>Siga no Instagram</span></a>
       <div class="mh">Tela</div>
       <button class="tile" id="bRec"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="#ff5a5a" stroke="none"/></svg><span>Gravar vídeo</span></button>
       <button class="tile" id="bRot" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="10" rx="2"/><path d="M7 4.5a8 8 0 0 1 9.5-.5"/><path d="m16.5 1.5 0 2.5-2.5.3"/></svg><span>Tela deitada</span></button>
@@ -356,7 +363,7 @@ input[type=range]{width:100%;accent-color:var(--model);height:32px}
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-55</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-56</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1886,6 +1893,15 @@ $("mX").onclick=()=>panel(null);
 tog("lTide","tide");$("lTide").addEventListener("click",()=>{if(st.L.tide){if(st.mode==="disc"&&!st.split)toast("Marés no disco: azul = água acumulada (maré alta), areia = maré baixa.");else toast("Marés ligadas: veja o estado na barra de simulação ou abra a Tábua de marés.")}});
 $("bApoie").onclick=()=>{$("pixOk").textContent="";panel("pPix");window.pcEvento&&pcEvento("apoie-app")};$("pixClose").onclick=()=>panel(null);
 for(const id of["pixCopy","pixKey"])$(id).onclick=()=>{const t=$(id).dataset.copy,ok=()=>{$("pixOk").textContent=id==="pixCopy"?"Pix copia e cola copiado! Cole no app do seu banco.":"Chave copiada!";window.pcEvento&&pcEvento("pix-copiado-app")},fb=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove();ok()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
+// convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
+(()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
+ const done=()=>{try{localStorage.setItem("planetarium-igconvite","1")}catch(e){}$("igCard").hidden=true};
+ $("igNo").onclick=done;$("igGo").onclick=()=>{window.pcEvento&&pcEvento("instagram-app");done()};
+ $("bInsta").onclick=()=>{window.pcEvento&&pcEvento("instagram-app")};
+ let seen=false;try{seen=localStorage.getItem("planetarium-igconvite")==="1"}catch(e){}
+ if(seen||n<3)return;
+ const tryShow=()=>{if(REC.on||GEN.open||document.querySelector(".sheet.open")||($("mpHint")&&!$("mpHint").hidden)||!$("welcome").hidden||document.hidden){setTimeout(tryShow,15000);return}$("igCard").hidden=false;setTimeout(()=>{if(!$("igCard").hidden)$("igCard").hidden=true},20000)};
+ setTimeout(tryShow,45000)})();
 $("bTide").onclick=openTide;$("sTide").onclick=openTide;$("tdClose").onclick=()=>panel(null);
 $("tdSim").onclick=()=>{st.year=false;trClear();st.t=dayStart(st.t);st.speed=3600;st.play=true;if(!st.L.tide){st.L.tide=true;$("lTide").setAttribute("aria-pressed",true)}panel(null);toast("Simulando o dia a 1 hora por segundo. No Disco 3D, veja as duas marés altas girando com a Lua.")};
 const scrLand=()=>innerWidth>innerHeight;
