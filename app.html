@@ -382,7 +382,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-77</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-78</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1945,7 +1945,7 @@ function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.s
 // a câmera do modelo gira junto com o celular, a partir da posição em que a RA começou (ou foi recentrada):
 // o modelo fica parado na sala e é desenhado na tela inteira, sem cortes
 function raFrame(){try{raFrame0()}catch(e){console.warn(e)}try{raMesaTick()}catch(e){}}
-function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;if(RA.modo==="fixar"){if(!TRK.fixed){RA.B0=B;const m=$("raMira");m.style.left=(TRK.px??W/2)+"px";m.style.top=(TRK.py??Hh/2)+"px"}try{trkStep()}catch(e){console.warn(e)}}return}
+function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;if(RA.modo==="fixar"){if(TRK.fixed&&TRK.lost){const q=trkScreenOf(TRK.dir),ar=$("raArrow");if(q){TRK.ax=q.x/TRK.k;TRK.ay=q.y/TRK.k;TRK.behind=q.z<0.15;const off=q.z<0.15||q.x<0||q.y<0||q.x>W||q.y>Hh;if(off){const a=Math.atan2(q.ry,q.rx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`}else ar.hidden=true}}else if(!TRK.lost)$("raArrow").hidden=true;if(!TRK.fixed){RA.B0=B;const m=$("raMira");m.style.left=(TRK.px??W/2)+"px";m.style.top=(TRK.py??Hh/2)+"px"}try{trkStep()}catch(e){console.warn(e)}}return}
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
@@ -1957,7 +1957,7 @@ function raCam(V){try{return raCam0(V)}catch(e){console.warn(e);return V}}
 // ---------- RA "fixar no ponto": o modelo acompanha um ponto do chão ou da mesa na imagem da câmera ----------
 // pontos de textura em volta do ponto escolhido são seguidos quadro a quadro (Lucas-Kanade em pirâmide); o grupo dá o deslocamento e a escala
 const TRK={px:null,py:null,drag:null,fixed:false,k:3,c:null,x:null,w:0,h:0,prev:null,pts:[],ax:0,ay:0,s:1,bad:0,vt:-1};
-function trkReset(){TRK.px=TRK.py=null;TRK.drag=null;TRK.fixed=false;TRK.prev=null;TRK.pts=[];TRK.s=1;TRK.bad=0;TRK.vt=-1}
+function trkReset(){TRK.px=TRK.py=null;TRK.drag=null;TRK.fixed=false;TRK.lost=false;TRK.dir=null;TRK.tpl=null;TRK.tpl2=null;TRK.nf=0;TRK.prev=null;TRK.pts=[];TRK.s=1;TRK.bad=0;TRK.vt=-1}
 function trkGray(){const v=$("camV");if(!CAMON||!v.videoWidth)return null;const k=TRK.k,w=Math.max(16,Math.round(W/k)),h=Math.max(16,Math.round(Hh/k));
  if(!TRK.c){TRK.c=document.createElement("canvas");TRK.x=TRK.c.getContext("2d",{willReadFrequently:true})}if(TRK.c.width!==w||TRK.c.height!==h){TRK.c.width=w;TRK.c.height=h;TRK.prev=null}
  const sc=Math.max(W/v.videoWidth,Hh/v.videoHeight)/k,dw=v.videoWidth*sc,dh=v.videoHeight*sc;TRK.x.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh);
@@ -1981,8 +1981,12 @@ function trkSim(P,Q){let idx=P.map((_,i)=>i);for(let pass=0;pass<3;pass++){if(id
   const keep=idx.filter((_,k)=>res[k]<=lim);if(pass===2||keep.length===idx.length)return{a,b,pcx,pcy,qcx,qcy,inl:keep};idx=keep}return null}
 function trkFix(sx,sy){const g=trkGray();if(!g){toast("A câmera ainda não está pronta.");return}const P=trkPyr(g,TRK.w,TRK.h);TRK.ax=sx/TRK.k;TRK.ay=sy/TRK.k;TRK.s=1;TRK.bad=0;
  TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];toast("Pouca textura aqui para fixar. Aponte a mira para um ponto com desenho, borda ou objeto e toque de novo.");return}
- TRK.prev=P;TRK.fixed=true;TRK.vt=$("camV").currentTime;RA.B0=RA.B;raModoUI();toast("Modelo fixado. Ande em volta: de longe ele fica menor, de perto, maior.")}
-function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h);
+ TRK.prev=P;TRK.fixed=true;TRK.lost=false;TRK.nf=0;TRK.vt=$("camV").currentTime;RA.B0=RA.B;TRK.dir=trkDirOf(sx,sy);TRK.tpl={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:1};TRK.tpl2=null;raModoUI();toast("Modelo fixado. Ande em volta (de longe fica menor, de perto, maior) e gire com o dedo para escolher o lado.")}
+function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;
+ if(TRK.lost){const q=trkScreenOf(TRK.dir);if(!q||q.z<0.3)return;const px=q.x/TRK.k,py=q.y/TRK.k;if(px<6||py<6||px>TRK.w-6||py>TRK.h-6)return;if((TRK.nf=(TRK.nf||0)+1)%3)return;
+  const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h),m=trkReloc(P[0],Math.round(px),Math.round(py));if(!m)return;
+  TRK.ax=m[0];TRK.ay=m[1];TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];return}TRK.prev=P;TRK.lost=false;TRK.bad=0;toast("Ponto reencontrado.");return}
+ const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h);
  const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1]);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
  const T=op.length>=4?trkSim(op,np):null;
  if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;
@@ -1990,9 +1994,23 @@ function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK
   rs.sort((x,y)=>x-y);const sc=rs.length>=5?rs[rs.length>>1]:Math.hypot(T.a,T.b);TRK.s=clamp(TRK.s*clamp(sc,0.85,1.18),0.12,8);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
  if(TRK.pts.length<22){const rad=Math.max(14,Math.min(TRK.w,TRK.h)*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
  TRK.prev=P;const out=TRK.ax<-TRK.w*0.15||TRK.ax>TRK.w*1.15||TRK.ay<-TRK.h*0.15||TRK.ay>TRK.h*1.15;
- if(TRK.bad>45||out){trkReset();raModoUI();toast(out?"O ponto saiu da imagem. Aponte a mira e toque em Fixar aqui de novo.":"Perdi o ponto (imagem sem textura ou movimento rápido). Toque em Fixar aqui de novo.")}}
+ if(TRK.bad>45||out){trkLose();return}
+ // acompanhando bem: atualiza a direção no espaço e, de vez em quando, o recorte da textura (para reencontrar mesmo de outro ângulo)
+ TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k)||TRK.dir;if((TRK.nf=(TRK.nf||0)+1)%30===0&&TRK.pts.length>=12&&TRK.ax>14&&TRK.ay>14&&TRK.ax<TRK.w-15&&TRK.ay<TRK.h-15)TRK.tpl2={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:TRK.s}}
+// --- o ponto fixado continua valendo fora da imagem ---
+// direção do ponto no espaço (pelos sensores) e recorte da textura em volta dele, para reencontrá-lo quando a câmera voltar
+const TRK_FP=()=>Hh*0.95;
+function trkDirOf(sx,sy){const B=RA.B;if(!B)return null;const F=TRK_FP(),x=(sx-W/2)/F,y=(sy-Hh/2)/F;return nrm([B.f[0]+x*B.r[0]-y*B.u[0],B.f[1]+x*B.r[1]-y*B.u[1],B.f[2]+x*B.r[2]-y*B.u[2]])}
+function trkScreenOf(d){const B=RA.B;if(!B||!d)return null;const z=dot(d,B.f),F=TRK_FP();return{z,x:W/2+dot(d,B.r)/Math.max(z,1e-3)*F,y:Hh/2-dot(d,B.u)/Math.max(z,1e-3)*F,rx:dot(d,B.r),ry:-dot(d,B.u)}}
+function trkPatch(I,cx,cy,sc){const R2=12,o=new Float32Array((2*R2+1)**2);let k=0,m=0;for(let j=-R2;j<=R2;j++)for(let i=-R2;i<=R2;i++){const v=trkS(I,cx+i*sc,cy+j*sc);o[k++]=v;m+=v}m/=o.length;let q=0;for(let i=0;i<o.length;i++){o[i]-=m;q+=o[i]*o[i]}q=Math.sqrt(q)||1;for(let i=0;i<o.length;i++)o[i]/=q;return o}
+function trkNCC(I,t,cx,cy,sc){const p=trkPatch(I,cx,cy,sc);let s2=0;for(let i=0;i<t.length;i++)s2+=t[i]*p[i];return s2}
+// procura o recorte guardado perto de onde os sensores dizem que o ponto está
+function trkReloc(I,px,py){let best=-1,bx=0,by=0;const cand=[TRK.tpl2,TRK.tpl].filter(Boolean),rad=Math.round(Math.min(I.w,I.h)*0.28);
+ const t=cand[0];let bs=1;for(const sc of[1,0.8,1.25]){const sr=clamp(sc*(t.s?TRK.s/t.s:1),0.5,2);for(let y=py-rad;y<=py+rad;y+=3)for(let x=px-rad;x<=px+rad;x+=3){if(x<14||y<14||x>I.w-15||y>I.h-15)continue;const v=trkNCC(I,t.p,x,y,sr);if(v>best){best=v;bx=x;by=y;bs=sr}}}
+ if(best<0.72)return null;for(let r=0;r<2;r++){let b2=best,nx=bx,ny=by;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const v=trkNCC(I,t.p,bx+dx,by+dy,bs);if(v>b2){b2=v;nx=bx+dx;ny=by+dy}}bx=nx;by=ny}return[bx,by]}
+function trkLose(){TRK.lost=true;TRK.pts=[];TRK.bad=0;toast("O ponto ficou fora da imagem, mas continua fixado lá. Siga a seta e volte a apontar para ele.")}
 // coloca o ponto do modelo onde o rastreador está e aplica a escala (chegar perto aumenta)
-function raFixCam(V){const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
+function raFixCam(V){const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;if(TRK.fixed&&TRK.lost&&TRK.behind)return Object.assign({},W0,{f:W0.f.map(x=>-x),r:W0.r.map(x=>-x)});const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
  const f2=nrm([W0.f[0]-dx/Ff*W0.r[0]+dy/Ff*W0.u[0],W0.f[1]-dx/Ff*W0.r[1]+dy/Ff*W0.u[1],W0.f[2]-dx/Ff*W0.r[2]+dy/Ff*W0.u[2]]),k=dot(W0.r,f2),r2=nrm([W0.r[0]-k*f2[0],W0.r[1]-k*f2[1],W0.r[2]-k*f2[2]]),u2=cross(r2,f2);
  return Object.assign({},W0,{f:f2,r:r2,u:u2,Ff})}
 function raOrbit(V,dev=true){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
@@ -2093,11 +2111,11 @@ async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.styl
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
 $("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;
 // Gestos na RA (como nos visualizadores 3D): um dedo gira a vista em volta do modelo (de lado e de cima), a pinça aumenta ou diminui.
-// Com o modelo fixado, um dedo não mexe em nada: quem manda é o movimento do celular (a pinça continua ajustando o tamanho).
+// Com o modelo fixado, o dedo gira o objeto no próprio lugar (ele continua preso ao ponto); andar com o celular contorna e aproxima.
 {const skip=t=>t&&t.closest&&t.closest("button,a,.card,.sheet,.rabar,.dock,input,#svFoc,.ramodo,#raFix,.top");let d=null;
  addEventListener("pointerdown",e=>{if(!RA.on||skip(e.target))return;if(d&&d.id!==e.pointerId){d.multi=true;return}d={id:e.pointerId,x:e.clientX,y:e.clientY,yo:RA.yo||0,po:RA.po||0,mv:false,multi:false}},true);
  addEventListener("pointermove",e=>{if(!d||e.pointerId!==d.id||d.multi||!RA.on)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.mv&&Math.hypot(dx,dy)>6)d.mv=true;if(!d.mv)return;
-  e.stopPropagation();e.preventDefault();clearTimeout(holdT);if(gest)gest.moved=true;if(RA.modo==="fixar"&&TRK.fixed)return;RA.yo=d.yo+dx*0.008;RA.po=clamp(d.po+dy*0.006,-1.3,1.3)},true);
+  e.stopPropagation();e.preventDefault();clearTimeout(holdT);if(gest)gest.moved=true;RA.yo=d.yo+dx*0.008;RA.po=clamp(d.po+dy*0.006,-1.3,1.3)},true);
  const up=e=>{if(d&&e.pointerId===d.id)d=null};addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true)}
 $("raFix").onclick=()=>{if(TRK.fixed){trkReset();raModoUI();toast("Modelo solto. Aponte a mira para outro lugar e toque em Fixar aqui.");return}trkFix(TRK.px??W/2,TRK.py??Hh/2)};
 const RAMODOS=["contornar","fixar","olhar"],RAMODO_T={contornar:"contornar",fixar:"fixar no ponto",olhar:"olhar em volta"};
