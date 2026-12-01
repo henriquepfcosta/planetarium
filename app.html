@@ -187,7 +187,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
   <div class="reticle" id="ret"><i></i><span id="aim">—</span></div>
   <div class="toast" id="toast"></div>
 <div id="raArrow" hidden aria-hidden="true"><svg viewBox="0 0 44 44" width="44" height="44"><circle cx="22" cy="22" r="20" fill="rgba(4,10,16,.7)" stroke="#ffd98a" stroke-width="2"/><path d="M14 22h15M23 15l7 7-7 7" fill="none" stroke="#ffd98a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-<div class="rabar" id="raBar" role="toolbar" aria-label="Realidade aumentada" hidden><button id="raRe">Recentrar</button><a id="raMesa" rel="ar" href="#" hidden><img id="raMesaI" alt="Ver na sua mesa"></a><button id="raXR" hidden>Pôr na mesa</button><button id="raOff" class="x">Sair</button></div>
+<div class="rabar" id="raBar" role="toolbar" aria-label="Realidade aumentada" hidden><button id="raRe">Centralizar</button><a id="raMesa" rel="ar" href="#" hidden><img id="raMesaI" alt="Ver na sua mesa"></a><button id="raXR" hidden>Pôr na mesa</button><button id="raOff" class="x">Sair</button></div>
 <div id="raXRui" hidden><div class="rxtop"><span id="raXRmsg">Aponte para a mesa ou o chão e toque para colocar</span></div><div class="rxbot"><button id="raXm">−</button><button id="raXr">↻</button><button id="raXp">+</button><button id="raXoff" class="x">Sair</button></div></div>
 <div class="igcard" id="igCard" role="dialog" aria-label="Siga no Instagram" hidden><div style="flex:1"><b>Curtindo o Planetarium?</b>Siga @planetarium_app para ver eclipses, superluas e novidades.</div><a class="go" id="igGo" href="https://instagram.com/planetarium_app" target="_blank" rel="noopener">Seguir</a><button class="no" id="igNo" aria-label="Agora não">×</button></div>
   <div class="cltog eyebar" id="eyeBar" hidden><span id="eyeT">Mirante</span><button id="eyeDn">Descer ao chão</button><button id="eyeUp" aria-label="Subir">▲</button></div>
@@ -378,7 +378,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-68</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-69</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1930,7 +1930,7 @@ function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
-  RA.lost=(RA.lost||0)+1;if(RA.lost===90)toast("O modelo ficou para lá: siga a seta ou toque em Recentrar.");if(RA.lost>300){RA.B0=null;RA.lost=0;ar.hidden=true;toast("Modelo trazido de volta para a sua frente.")}}
+  RA.lost=(RA.lost||0)+1;if(RA.lost===90)toast("O modelo ficou para lá: siga a seta ou toque em Centralizar.");if(RA.lost>300){RA.B0=null;RA.lost=0;ar.hidden=true;toast("Modelo trazido de volta para a sua frente.")}}
  else{ar.hidden=true;RA.lost=0}}
 function raCam(V){try{return raCam0(V)}catch(e){console.warn(e);return V}}
 function raCam0(V){if(!RA.on||!RA.B||!RA.B0)return V;const A=RA.B0,B=RA.B,a=A.f,dz=dot(a,B.f);if(dz<0.15)return Object.assign({},V,{f:V.f.map(x=>-x),r:V.r.map(x=>-x)});
@@ -2018,7 +2018,7 @@ async function raMesa(){toast("Preparando o modelo para a sua mesa…");try{cons
  catch(e){console.warn(e);toast("Não foi possível preparar o modelo para a mesa"+(e&&e.message?` (${String(e.message).slice(0,90)})`:"")+".")}}
 async function raXR(){try{const L=await raLib();await raPrep();camStop();cv.style.opacity="0";$("raBar").hidden=true;await L.startXR(raData(),$("raXRui"),{onEnd:()=>{cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}}});window.pcEvento&&pcEvento("ra-xr")}
  catch(e){console.warn(e);cv.style.opacity="";if(RA.on){$("raBar").hidden=false;camStart()}toast("A realidade aumentada completa não abriu neste aparelho.")}}
-$("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo recentrado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
+$("mAR").onclick=()=>RA.on?raStop():raStart();$("raOff").onclick=raStop;$("raRe").onclick=()=>{RA.B0=null;RA.lost=0;toast("Modelo centralizado na sua frente.")};$("raMesa").addEventListener("touchstart",()=>{if(raMesaOk()){RA.qlo=true;camStop()}},{passive:true});
 $("raMesa").onclick=e=>{if(raMesaOk()){RA.qlo=true;camStop();window.pcEvento&&pcEvento("ra-mesa");return}e.preventDefault();raMesa()};$("raXR").onclick=raXR;
 // convite para seguir no Instagram: aparece uma vez, na 3ª vez que a pessoa abre o app, depois de 45 s de uso
 (()=>{let n=0;try{n=+(localStorage.getItem("planetarium-visitas")||0)+1;localStorage.setItem("planetarium-visitas",n)}catch(e){return}
