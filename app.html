@@ -382,7 +382,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-72</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-73</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -476,18 +476,18 @@ void main(){vec3 d=normalize((vP.x/uK.x)*uR+((vP.y-uK.z)/uK.y)*uU+uF);
  if(uMode<.5){float al=dot(d,uUp);if(uFade>.5&&al<0.)discard;float ra=atan(d.y,d.x),de=asin(clamp(d.z,-1.,1.));
   vec3 c=texture2D(uTex,vec2(fract(ra/6.2831853+1.),.5-de/3.1415927)).rgb*uA*mix(.25,1.,smoothstep(-.02,.35,al));gl_FragColor=vec4(c,max(c.r,max(c.g,c.b)));}
  else{float alt=asin(clamp(d.z,-1.,1.)),az=atan(d.x,d.y),v=(.6108652-alt)/2.1816616;if(v<0.)discard;
-  vec4 c=texture2D(uTex,vec2(fract(az/6.2831853+uRot),min(v,1.)));float f=uFade>.5?smoothstep(-.105,-.035,alt):1.;gl_FragColor=vec4(c.rgb*uTint*f,c.a*f);}}`;
+  vec4 c=texture2D(uTex,vec2(fract(az/6.2831853+uRot),min(v,1.)));float f=uFade>1.5?smoothstep(-.785,-.436,alt):uFade>.5?smoothstep(-.105,-.035,alt):1.;gl_FragColor=vec4(c.rgb*uTint*f,c.a*f);}}`;
 const SGT={mw:null,land:null,mwI:null,landI:null};
 function sgTex(k,url){if(SGT[k])return SGT[k].ok?SGT[k].t:null;const gl=SG.gl,o={ok:false,t:gl.createTexture()};SGT[k]=o;const im=new Image();im.onload=()=>{if(SG.gl!==gl)return;gl.bindTexture(gl.TEXTURE_2D,o.t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
   for(const[a,b]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);o.ok=true};im.onerror=()=>{SGT[k]=null};im.src=url;return null}
-function sgQuad(mode,tex,cam,upE,o){const gl=SG.gl,Q=SG.Q,u=Q.u;gl.useProgram(Q.p);gl.uniform3fv(u.uR,cam.r);gl.uniform3fv(u.uU,cam.u);gl.uniform3fv(u.uF,cam.f);gl.uniform3fv(u.uUp,upE);gl.uniform3f(u.uK,F/(W/2),F/(Hh/2),1-2*PY/Hh);gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uA,o.a||0);gl.uniform1f(u.uRot,o.rot||0);gl.uniform1f(u.uFade,o.fade?1:0);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);
+function sgQuad(mode,tex,cam,upE,o){const gl=SG.gl,Q=SG.Q,u=Q.u;gl.useProgram(Q.p);gl.uniform3fv(u.uR,cam.r);gl.uniform3fv(u.uU,cam.u);gl.uniform3fv(u.uF,cam.f);gl.uniform3fv(u.uUp,upE);gl.uniform3f(u.uK,F/(W/2),F/(Hh/2),1-2*PY/Hh);gl.uniform1f(u.uMode,mode);gl.uniform1f(u.uA,o.a||0);gl.uniform1f(u.uRot,o.rot||0);gl.uniform1f(u.uFade,+o.fade||0);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(u.uTex,0);gl.bindBuffer(gl.ARRAY_BUFFER,SG.qB);gl.enableVertexAttribArray(Q.aP);gl.vertexAttribPointer(Q.aP,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(Q.aP)}
 function sgBegin(){const gl=SG.gl,c=SG.cv,pw=Math.round(W*dpr),ph=Math.round(Hh*dpr);if(c.width!==pw||c.height!==ph){c.width=pw;c.height=ph}gl.viewport(0,0,pw,ph);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
 const sgComp=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(SG.cv,0,0);ctx.restore()};
 // paisagem de foto: campo (Poly Haven, CC0); o brilho acompanha a luz do Sol e da Lua
 function landPhoto(o){if(!st.L.foto||!CAT.ready||!sgInit())return false;const tex=sgTex("land","ceu/paisagem-campo.webp");if(!tex)return false;
  const day=clamp((o.sun.alt+12)/20,0,1),mo=o.moon.alt>0?0.06*o.ph.k*clamp(o.moon.alt/25,0,1):0,Lx=0.028+0.972*Math.pow(day,1.6)+mo,nt=[0.72,0.82,1],tint=nt.map((v,i)=>Lx*(v+(1-v)*day));
- sgBegin();sgQuad(1,tex,cam,[0,0,1],{rot:0.355,fade:(st.L.gmap||st.L.gtr)&&G3.ok!==false&&!st.split,tint});sgComp();return true}
+ sgBegin();sgQuad(1,tex,cam,[0,0,1],{rot:0.355,fade:G3.ok===false||st.split?0:st.L.gtr?1:st.L.gmap?2:0,tint});sgComp();return true}
 function sgReset(){Object.assign(SG,{ok:null,gl:null,cv:null,P:null,Q:null,qB:null,B:[],N:[]});SGT.mw=null;SGT.land=null}
 function sgInit(){if(SG.ok!==null)return SG.ok;try{const c=document.createElement("canvas");c.width=c.height=8;c.addEventListener("webglcontextlost",e=>{e.preventDefault();setTimeout(sgReset,0)});
   const gl=c.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)throw 0;const p=gl.createProgram();
@@ -725,7 +725,7 @@ function draw(o){
  const azs=[...Array(181).keys()].map(i=>i*2);
  if(st.L.land&&!CV){if(((st.eyeH||0)<0.05||!st.L.gmap)&&!landPhoto(o)){drawLandscape(FARV,FC);drawLandscape(LANDV,TC)}if(st.L.gmap)drawRose()}
  // marca d'água: o céu que está abaixo do horizonte aparece de leve através do chão (estrelas, constelações, Sol e Lua)
- if(st.L.land&&!CV&&st.L.obs&&CAT.ready&&poly.length>2){const lim2=Math.max(lim,3.4),below=q=>dot(q,upE)<-0.005,see=st.L.gmap||st.L.gtr;ctx.save();
+ if(st.L.land&&!CV&&st.L.obs&&CAT.ready&&poly.length>2){const lim2=Math.max(lim,3.4),below=q=>dot(q,upE)<-0.005,see=st.L.gtr;ctx.save();
   if(see&&st.L.lines){ctx.strokeStyle="rgba(170,225,215,.3)";ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();for(const c of CAT.cons)for(const seg of c.segs){let prev=null;for(const q of seg){const z=dot(q,C.f);const p=z>0.05&&below(q)?[W/2+F*dot(q,C.r)/z,PY-F*dot(q,C.u)/z]:null;if(p&&prev){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(p[0],p[1])}prev=p}}ctx.stroke();ctx.setLineDash([]);
    ctx.textAlign="center";for(const c of CAT.cons){if(dot(c.lab,upE)>-0.05)continue;const p=pq(c.lab);if(p)text(c.up||(c.up=c.name.toUpperCase().split("").join("\u2009")),p[0],p[1],"rgba(190,235,225,.42)",9.5,500,8)}ctx.textAlign="left"}
   const zs2=Math.pow(90/st.fov,0.35);if(see)for(let i=0;i<CAT.n;i++){const m=CAT.mag[i];if(m>lim2)continue;const q=[CAT.v[i*3],CAT.v[i*3+1],CAT.v[i*3+2]];if(!below(q))continue;const p=pq(q);if(!p)continue;const r=Math.max(0.7,(2.2-0.4*m)*zs2);ctx.globalAlpha=0.45*clamp((lim2-m)/1.6,0.35,1);ctx.fillStyle=CAT.col[i];ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();
