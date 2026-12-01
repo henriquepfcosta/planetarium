@@ -378,7 +378,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-67</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-68</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1965,9 +1965,9 @@ function raEarthEq(o){loadEarth();const im=dv.imgDay;if(!ready(im))return null;c
  cx.putImageData(id,0,0);return c}
 // Disco para a mesa: o mapa do app (com o dia e a noite), o anel com as horas e as cidades, tudo numa imagem só
 const RA_RO=1.085;
-// anel das horas fixo: o XII do meio-dia fica no meridiano do fuso do relógio e as horas seguem no sentido em que o Sol anda,
-// assim o Sol passa pelos números como o ponteiro de um relógio
-function RZ(){return -new Date(st.t).getTimezoneOffset()/4}
+// anel das horas fixo: o XII do meio-dia fica sobre o meridiano do observador e as horas seguem no sentido em que o Sol anda,
+// assim o Sol passa pelos números como o ponteiro de um relógio e marca a hora solar do lugar escolhido
+function RZ(){return st.obs.lon}
 function raDiscTex(o){g3Tex(o,true);loadCW();const N=2048,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d"),C=N/2,rD=C/RA_RO;
  x.fillStyle="#0b1822";x.beginPath();x.arc(C,C,C,0,7);x.fill();x.save();x.beginPath();x.arc(C,C,rD,0,7);x.clip();x.drawImage(TXC||dv.imgMap,C-rD,C-rD,2*rD,2*rD);x.restore();
  const P=(la,lo)=>{const q=toDisc(la,lo);return[C+q[0]*rD,C+q[1]*rD]};
