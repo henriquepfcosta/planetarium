@@ -24,59 +24,54 @@ function canvasTex(img, size = 1024) {
 }
 
 // ---------- Disco com o domo ----------
+// O mesmo enquadramento do Disco 3D do app: mapa com dia e noite, anel das horas, cidades, estrelas e constelações no domo.
+function flipped(geo) {
+  // cópia com as faces invertidas, para o domo aparecer também por dentro (o USDZ não tem material de duas faces)
+  const g = geo.clone(), ix = g.index.array;
+  for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; }
+  const n = g.attributes.normal.array;
+  for (let k = 0; k < n.length; k++) n[k] = -n[k];
+  return g;
+}
 function buildDisc(D) {
-  const R = 0.25, top = 0.012, g = new THREE.Group();
+  const R = 0.25, RO = R * (D.RO || 1.085), top = 0.012, g = new THREE.Group();
   g.name = "Disco";
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 0.985, top, 96, 1), std({ color: 0x0e2836 }));
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(RO, RO * 0.985, top, 128, 1), std({ color: 0x0e2836 }));
   base.position.y = top / 2;
   g.add(base);
-  const map = canvasTex(D.img);
-  const face = new THREE.Mesh(new THREE.CircleGeometry(R, 128), map ? std({ map }) : std({ color: 0x1b5a86 }));
+  const map = canvasTex(D.tex);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(RO, 160), map ? std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.55 }) : std({ color: 0x1b5a86 }));
   face.rotation.x = -Math.PI / 2;
   face.position.y = top + 0.0004;
   g.add(face);
-  const wall = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.004, R * 1.004, 0.02, 128, 1, true), std({ color: 0xeef3f6, roughness: 0.6 }));
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(RO * 1.003, RO * 1.003, 0.02, 160, 1, true), std({ color: 0xeef3f6, roughness: 0.6 }));
   wall.position.y = top + 0.006;
   g.add(wall);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(R * 1.004, 0.004, 8, 128), std({ color: 0xf6fbfd, roughness: 0.5 }));
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = top + 0.016;
-  g.add(rim);
-  // domo (meia esfera achatada na altura do modelo)
-  const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(R * 1.004, 64, 24, 0, Math.PI * 2, 0, Math.PI / 2),
-    std({ color: 0x9fd0ff, transparent: true, opacity: 0.12, roughness: 0.2, depthWrite: false })
-  );
-  dome.scale.y = D.HD || 0.78;
-  dome.position.y = top;
-  g.add(dome);
-  const P = (u, v, h) => new THREE.Vector3(u * R, top + h * R, v * R);
-  // estrelas no domo
-  const geo = [0.0034, 0.0025, 0.0017].map((r) => new THREE.SphereGeometry(r, 8, 6));
-  const mats = {};
-  for (const [u, v, h, m, c] of D.stars || []) {
-    const key = c || "#ffffff";
-    const mt = mats[key] || (mats[key] = glow(new THREE.Color(key), 1.2));
-    const s = new THREE.Mesh(geo[m < 1 ? 0 : m < 2.6 ? 1 : 2], mt);
-    s.position.copy(P(u, v, h * 0.995));
-    g.add(s);
+  // domo (meia esfera achatada na altura do modelo) com as estrelas e as constelações pintadas
+  const dtex = canvasTex(D.dome);
+  const dgeo = new THREE.SphereGeometry(R * 1.004, 96, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+  const dmat = dtex
+    ? std({ map: dtex, emissive: 0xffffff, emissiveMap: dtex, emissiveIntensity: 1, transparent: true, roughness: 0.3, depthWrite: false })
+    : std({ color: 0x9fd0ff, transparent: true, opacity: 0.12, roughness: 0.2, depthWrite: false });
+  for (const geo of [dgeo, flipped(dgeo)]) {
+    const dome = new THREE.Mesh(geo, dmat);
+    dome.scale.y = D.HD || 0.78;
+    dome.position.y = top;
+    g.add(dome);
   }
-  // Sol e Lua sobre o ponto do disco abaixo deles
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.013, 24, 16), glow(0xffd98a, 1.6));
+  const P = (u, v, h) => new THREE.Vector3(u * R, top + h * R, v * R);
+  // Sol e Lua sobre o ponto do disco abaixo deles, na mesma altura do app
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.012, 24, 16), glow(0xffd98a, 1.6));
   sun.position.copy(P(D.sun[0], D.sun[1], D.sun[2]));
   sun.name = "Sol";
   g.add(sun);
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.01, 24, 16), glow(0xdcd8ce, 0.35 + 0.5 * (D.ph || 0.5)));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.02, 24, 16), std({ color: 0xffe2a0, emissive: 0xffd98a, emissiveIntensity: 0.6, transparent: true, opacity: 0.25 }));
+  halo.position.copy(sun.position);
+  g.add(halo);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.009, 24, 16), glow(0xdcd8ce, 0.35 + 0.5 * (D.ph || 0.5)));
   moon.position.copy(P(D.moon[0], D.moon[1], D.moon[2]));
   moon.name = "Lua";
   g.add(moon);
-  // observador
-  if (D.obs) {
-    const pin = new THREE.Mesh(new THREE.ConeGeometry(0.004, 0.014, 12), glow(0xff6b5a, 0.8));
-    pin.rotation.x = Math.PI;
-    pin.position.copy(P(D.obs[0], D.obs[1], 0)).add(new THREE.Vector3(0, 0.0075, 0));
-    g.add(pin);
-  }
   return g;
 }
 
@@ -112,11 +107,7 @@ function buildSolar(D) {
     const pos = ecl2three([P[0] * k, P[1] * k, P[2] * k]);
     if (id === "ter") {
       // eixo inclinado e rotação do dia (meridiano de Greenwich no lugar certo)
-      const e = D.eps, G = D.gmst * D2R;
-      const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, -Math.sin(e), -Math.cos(e)), Z = new THREE.Vector3(0, Math.cos(e), -Math.sin(e));
-      const ex = X.clone().multiplyScalar(Math.cos(G)).add(Y.clone().multiplyScalar(Math.sin(G)));
-      const g90 = X.clone().multiplyScalar(-Math.sin(G)).add(Y.clone().multiplyScalar(Math.cos(G)));
-      p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, Z, g90.negate()));
+      p.quaternion.copy(earthQuat(D));
       const md = D.moon, lo = md.elon * D2R, la = md.elat * D2R;
       const mv = ecl2three([Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]).multiplyScalar(0.024);
       const moon = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 20, 14), std({ color: 0xd4d0c6 }));
@@ -140,8 +131,61 @@ function buildSolar(D) {
   return g;
 }
 
+// ---------- Terra e Lua de perto (centro na Terra ou na Lua) ----------
+function earthQuat(D) {
+  const e = D.eps, G = D.gmst * D2R;
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, -Math.sin(e), -Math.cos(e)), Z = new THREE.Vector3(0, Math.cos(e), -Math.sin(e));
+  const ex = X.clone().multiplyScalar(Math.cos(G)).add(Y.clone().multiplyScalar(Math.sin(G)));
+  const g90 = X.clone().multiplyScalar(-Math.sin(G)).add(Y.clone().multiplyScalar(Math.cos(G)));
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(ex, Z, g90.negate()));
+}
+function buildEarthMoon(D) {
+  const g = new THREE.Group(), sys = new THREE.Group(), y0 = 0.13, RE = 0.08;
+  g.name = "Terra e Lua";
+  sys.position.y = y0;
+  g.add(sys);
+  const map = canvasTex(D.earth);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(RE, 96, 64), map ? std({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.6 }) : std({ color: 0x3a6fb0 }));
+  earth.name = "Terra";
+  earth.quaternion.copy(earthQuat(D));
+  sys.add(earth);
+  // eixo da Terra e o seu local
+  const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, RE * 2.6, 8), glow(0xffd98a, 0.8));
+  axis.quaternion.copy(earth.quaternion);
+  sys.add(axis);
+  if (D.obs) {
+    const la = D.obs.lat * D2R, lo = D.obs.lon * D2R;
+    const local = new THREE.Vector3(Math.cos(la) * Math.cos(lo), Math.sin(la), -Math.cos(la) * Math.sin(lo));
+    const pin = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 12, 8), glow(0xff5a4a, 1));
+    pin.position.copy(local.multiplyScalar(RE * 1.01).applyQuaternion(earth.quaternion));
+    sys.add(pin);
+  }
+  // Lua (distância encurtada, tamanho na proporção da Terra)
+  const md = D.moon, lo = md.elon * D2R, la = md.elat * D2R;
+  const mdir = ecl2three([Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)]);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(RE * 0.273, 48, 32), std({ color: 0xcfcbc1, emissive: 0x2a2926 }));
+  moon.name = "Lua";
+  moon.position.copy(mdir.clone().multiplyScalar(0.3));
+  sys.add(moon);
+  const orb = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.0006, 4, 160), glow(0x9fb8d0, 0.4));
+  orb.rotation.x = Math.PI / 2;
+  sys.add(orb);
+  // Sol na direção certa (longe, menor)
+  const E = D.P.ter, sdir = ecl2three([-E[0], -E[1], -E[2]]).normalize();
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.05, 48, 32), glow(0xffcf6a, 1.8));
+  sun.name = "Sol";
+  sun.position.copy(sdir.clone().multiplyScalar(0.75));
+  sys.add(sun);
+  const sl = new THREE.PointLight(0xfff2d0, 3, 0, 0);
+  sl.position.copy(sun.position);
+  sys.add(sl);
+  if (D.focus === "moon") sys.position.set(-moon.position.x, y0 - moon.position.y + 0.04, -moon.position.z);
+  return g;
+}
+
 export function buildScene(D) {
-  return D.model === "globe" ? buildSolar(D) : buildDisc(D);
+  if (D.model !== "globe") return buildDisc(D);
+  return D.focus === "ter" || D.focus === "moon" ? buildEarthMoon(D) : buildSolar(D);
 }
 
 export async function usdzBytes(D) {
