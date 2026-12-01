@@ -1946,7 +1946,7 @@ async function raStart(){if(RA.on)return;if(st.split)$("mDual").click();if(st.mo
  RA.on=true;RA.B0=null;RA.B=null;RA.e=null;document.body.classList.add("raon");if(MODEL()==="globe")raGlobeFrame();addEventListener("deviceorientation",raOri,true);
  $("raBar").hidden=false;$("mAR").setAttribute("aria-pressed","true");
  const a=document.createElement("a");RA.ql=!!(a.relList&&a.relList.supports&&a.relList.supports("ar"));$("raMesa").hidden=!RA.ql;if(RA.ql){raMesaLabel();RA.mesa.t0=performance.now()}
- RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;
+ RA.xr=false;try{RA.xr=!!(navigator.xr&&await navigator.xr.isSessionSupported("immersive-ar"))}catch(e){}$("raXR").hidden=!RA.xr;try{const r=await fetch("lib/three/three.module.js",{method:"HEAD",cache:"no-store"});if(!r.ok)throw 0}catch(e){RA.ql=RA.xr=false;$("raMesa").hidden=$("raXR").hidden=true}
  toast("Realidade aumentada: o modelo fica parado na sala. Gire o celular para olhar em volta; pinça para aproximar e entrar no sistema."+(RA.xr?" Toque em “Pôr na mesa” para colocá-lo sobre uma superfície.":RA.ql?" Toque em “Ver na sua mesa” para colocá-lo sobre a mesa.":""));
  window.pcEvento&&pcEvento("ra-camera")}
 // Globo na RA: o modelo inteiro na frente de quem olha, a uma distância de "objeto na sala"
