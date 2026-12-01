@@ -246,7 +246,8 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <button class="tile s" id="lLp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 20v-6h3v6M11 20V9h4v11M17 20v-4h2v4"/><circle cx="18" cy="5" r=".8"/><circle cx="7" cy="6" r=".8"/><circle cx="12" cy="4" r=".8"/></svg><span>Céu noturno</span><em id="lLpL">rural</em></button>
       <button class="tile s" id="lGrid" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18c5-6 13-6 18 0"/><path d="M6 20c2-9 10-9 12 0"/><path d="M12 6v14M3 13h18"/></svg><span>Grade</span></button>
       <button class="tile s" id="lCam" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h2.2l1.6-2h7.4l1.6 2h2.2A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5Z"/><circle cx="12" cy="12.5" r="3.5"/></svg><span>Câmera ao fundo</span></button>
-      <button class="tile s" id="lGmap" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 9 14l6 3 6-3"/><path d="M3 20l6-3 6 3 6-3"/><circle cx="12" cy="7" r="3"/><path d="M12 10v3"/></svg><span>Chão com o mapa</span></button>
+      <button class="tile s" id="lGmap" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 9 14l6 3 6-3"/><path d="M3 20l6-3 6 3 6-3"/><circle cx="12" cy="7" r="3"/><path d="M12 10v3"/></svg><span>Chão com o mapa</span></button>
+      <button class="tile s" id="lGtr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16h18" stroke-dasharray="2 2"/><circle cx="8" cy="19" r="1"/><circle cx="15" cy="20" r="1"/><path d="m4 16 4-5 3 3 3-2 6 4"/></svg><span>Chão transparente</span></button>
       <button class="tile s" id="bRise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6M7 11l5-5 5 5"/><path d="M4 21h16"/></svg><span>Subir até o disco</span></button>
       <button class="tile s" id="bCal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5"/></svg><span>Calibrar pelo céu</span></button>
       <button class="tile s" id="lZod" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-18 12 12)"/><circle cx="7" cy="14" r="1.3"/><circle cx="17" cy="10" r="1.3"/></svg><span>Zodíaco e eclíptica</span></button>
@@ -381,7 +382,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-71</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-72</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -486,7 +487,7 @@ const sgComp=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(SG.cv,0
 // paisagem de foto: campo (Poly Haven, CC0); o brilho acompanha a luz do Sol e da Lua
 function landPhoto(o){if(!st.L.foto||!CAT.ready||!sgInit())return false;const tex=sgTex("land","ceu/paisagem-campo.webp");if(!tex)return false;
  const day=clamp((o.sun.alt+12)/20,0,1),mo=o.moon.alt>0?0.06*o.ph.k*clamp(o.moon.alt/25,0,1):0,Lx=0.028+0.972*Math.pow(day,1.6)+mo,nt=[0.72,0.82,1],tint=nt.map((v,i)=>Lx*(v+(1-v)*day));
- sgBegin();sgQuad(1,tex,cam,[0,0,1],{rot:0.355,fade:st.L.gmap&&G3.ok!==false&&!st.split,tint});sgComp();return true}
+ sgBegin();sgQuad(1,tex,cam,[0,0,1],{rot:0.355,fade:(st.L.gmap||st.L.gtr)&&G3.ok!==false&&!st.split,tint});sgComp();return true}
 function sgReset(){Object.assign(SG,{ok:null,gl:null,cv:null,P:null,Q:null,qB:null,B:[],N:[]});SGT.mw=null;SGT.land=null}
 function sgInit(){if(SG.ok!==null)return SG.ok;try{const c=document.createElement("canvas");c.width=c.height=8;c.addEventListener("webglcontextlost",e=>{e.preventDefault();setTimeout(sgReset,0)});
   const gl=c.getContext("webgl",{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});if(!gl)throw 0;const p=gl.createProgram();
@@ -531,7 +532,7 @@ function clipProj(pts,C){const P=pts.map(q=>[dot(q,C.r),dot(q,C.u),dot(q,C.f)]),
 
 // ---------- Estado ----------
 const st={t:Date.now(),play:true,speed:1,obs:{name:"São Paulo",lat:-23.55,lon:-46.63},H:5000,yaw:180*D,pitch:25*D,fov:90,
- L:{polar:true,trail:false,obs:true,model:true,lines:true,grid:false,art:true,land:true,foto:true,gmap:true,city:true,tide:false,zod:false,path:false,wx:true,aguas:false,et:true,eo:true,gcons:true,gname:true,sat:false,starlink:false,air:false},sensors:false,mode:"sky",eyeH:0.0017,dg:null,sel:null,hits:[]};
+ L:{polar:true,trail:false,obs:true,model:true,lines:true,grid:false,art:true,land:true,foto:true,gmap:false,gtr:false,city:true,tide:false,zod:false,path:false,wx:true,aguas:false,et:true,eo:true,gcons:true,gname:true,sat:false,starlink:false,air:false},sensors:false,mode:"sky",eyeH:0.0017,dg:null,sel:null,hits:[]};
 const sens={alpha:0,beta:90,gamma:0,cal:0,pcal:0,calTs:0,calBy:"",off:null,samp:[],got:false,rel:false,raw:null};
 try{const c=JSON.parse(localStorage.getItem("planetarium-cal")||"null");if(c){sens.cal=+c.cal||0;sens.pcal=+c.pcal||0;sens.calTs=c.ts||0;sens.calBy=c.by||""}}catch(e){}
 const saveCal=()=>{try{localStorage.setItem("planetarium-cal",JSON.stringify({cal:sens.cal,pcal:sens.pcal,ts:sens.calTs,by:sens.calBy}))}catch(e){}};
@@ -719,15 +720,15 @@ function draw(o){
  const corners=[[0,0],[W,0],[W,Hh],[0,Hh]],gfun=([x,y])=>cam.f[2]+(x-W/2)/F*cam.r[2]-(y-PY)/F*cam.u[2],poly=[];
  for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4],ga=gfun(a),gb=gfun(b);if(ga<0)poly.push(a);if((ga<0)!==(gb<0)){const t=ga/(ga-gb);poly.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
  const dT=clamp((o.sun.alt+6)/10,0,1),G=lerp([16,26,18],[66,104,52],dT),TC=rgb(lerp([7,14,10],[30,58,34],dT)),FC=rgb(lerp(sc.hor,lerp([22,36,44],[96,126,140],dT),0.5));
- if(poly.length>2&&!CV&&!(st.L.land&&st.L.gmap&&!st.split&&groundImmersive(o,sc.hor))){ctx.fillStyle=st.L.land?rgb(G):`rgba(${sc.gnd[0]},${sc.gnd[1]},${sc.gnd[2]},.42)`;ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
+ if(poly.length>2&&!CV&&!(st.L.land&&st.L.gmap&&!st.split&&groundImmersive(o,sc.hor))){ctx.fillStyle=st.L.land?(st.L.gtr?`rgba(${G[0]|0},${G[1]|0},${G[2]|0},.3)`:rgb(G)):`rgba(${sc.gnd[0]},${sc.gnd[1]},${sc.gnd[2]},.42)`;ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();
   if(st.L.land&&hz){const g=ctx.createLinearGradient(hz.hx,hz.hy,hz.hx-hz.nx*Hh*0.4,hz.hy-hz.ny*Hh*0.4),c=sc.hor;g.addColorStop(0,`rgba(${c[0]},${c[1]},${c[2]},.16)`);g.addColorStop(1,`rgba(${c[0]},${c[1]},${c[2]},0)`);ctx.fillStyle=g;ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}}
  const azs=[...Array(181).keys()].map(i=>i*2);
  if(st.L.land&&!CV){if(((st.eyeH||0)<0.05||!st.L.gmap)&&!landPhoto(o)){drawLandscape(FARV,FC);drawLandscape(LANDV,TC)}if(st.L.gmap)drawRose()}
  // marca d'água: o céu que está abaixo do horizonte aparece de leve através do chão (estrelas, constelações, Sol e Lua)
- if(st.L.land&&!CV&&st.L.obs&&CAT.ready&&poly.length>2){const lim2=Math.max(lim,3.4),below=q=>dot(q,upE)<-0.005;ctx.save();
-  if(st.L.lines){ctx.strokeStyle="rgba(170,225,215,.3)";ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();for(const c of CAT.cons)for(const seg of c.segs){let prev=null;for(const q of seg){const z=dot(q,C.f);const p=z>0.05&&below(q)?[W/2+F*dot(q,C.r)/z,PY-F*dot(q,C.u)/z]:null;if(p&&prev){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(p[0],p[1])}prev=p}}ctx.stroke();ctx.setLineDash([]);
+ if(st.L.land&&!CV&&st.L.obs&&CAT.ready&&poly.length>2){const lim2=Math.max(lim,3.4),below=q=>dot(q,upE)<-0.005,see=st.L.gmap||st.L.gtr;ctx.save();
+  if(see&&st.L.lines){ctx.strokeStyle="rgba(170,225,215,.3)";ctx.lineWidth=0.8;ctx.setLineDash([3,3]);ctx.beginPath();for(const c of CAT.cons)for(const seg of c.segs){let prev=null;for(const q of seg){const z=dot(q,C.f);const p=z>0.05&&below(q)?[W/2+F*dot(q,C.r)/z,PY-F*dot(q,C.u)/z]:null;if(p&&prev){ctx.moveTo(prev[0],prev[1]);ctx.lineTo(p[0],p[1])}prev=p}}ctx.stroke();ctx.setLineDash([]);
    ctx.textAlign="center";for(const c of CAT.cons){if(dot(c.lab,upE)>-0.05)continue;const p=pq(c.lab);if(p)text(c.up||(c.up=c.name.toUpperCase().split("").join("\u2009")),p[0],p[1],"rgba(190,235,225,.42)",9.5,500,8)}ctx.textAlign="left"}
-  const zs2=Math.pow(90/st.fov,0.35);for(let i=0;i<CAT.n;i++){const m=CAT.mag[i];if(m>lim2)continue;const q=[CAT.v[i*3],CAT.v[i*3+1],CAT.v[i*3+2]];if(!below(q))continue;const p=pq(q);if(!p)continue;const r=Math.max(0.7,(2.2-0.4*m)*zs2);ctx.globalAlpha=0.45*clamp((lim2-m)/1.6,0.35,1);ctx.fillStyle=CAT.col[i];ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();
+  const zs2=Math.pow(90/st.fov,0.35);if(see)for(let i=0;i<CAT.n;i++){const m=CAT.mag[i];if(m>lim2)continue;const q=[CAT.v[i*3],CAT.v[i*3+1],CAT.v[i*3+2]];if(!below(q))continue;const p=pq(q);if(!p)continue;const r=Math.max(0.7,(2.2-0.4*m)*zs2);ctx.globalAlpha=0.45*clamp((lim2-m)/1.6,0.35,1);ctx.fillStyle=CAT.col[i];ctx.beginPath();ctx.arc(p[0],p[1],r,0,7);ctx.fill();
    if(m<1.3&&CAT.names[i]){ctx.globalAlpha=1;text(CAT.names[i],p[0]+r+4,p[1]+4,"rgba(225,232,245,.45)",10,400,9)}}ctx.globalAlpha=1;
   for(const[v,al,nm,col]of[[o.sun.v,o.sun.alt,"Sol","255,207,115"],[o.moon.v,o.moon.alt,"Lua","231,236,238"]]){if(al>=-0.5)continue;const p=proj(v);if(!onScreen(p))continue;ctx.strokeStyle=`rgba(${col},.55)`;ctx.lineWidth=1.4;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(p.sx,p.sy,nm==="Sol"?11:9,0,7);ctx.stroke();ctx.setLineDash([]);text(`${nm} · ${nf(-al,0)}° abaixo do horizonte`,p.sx+15,p.sy+4,`rgba(${col},.8)`,10.5,600,1)}
   ctx.restore()}
@@ -1319,7 +1320,7 @@ function g3DrawPts(V,pos,col,size,n,lines){const gl=G3.gl,P=lines?G3.P.l:G3.P.p;
 const vproj=(V,p)=>{const r=[p[0]-V.C[0],p[1]-V.C[1],p[2]-V.C[2]],z=dot(r,V.f);return z>V.near?{ok:true,sx:V.w/2+V.Ff*dot(r,V.r)/z,sy:V.py-V.Ff*dot(r,V.u)/z,z}:{ok:false}};
 // ---------- Chão do Imersivo com o mapa ----------
 // com o chão de satélite, dá para olhar para baixo e ver o chão; sem ele, o Imersivo fica no horizonte
-const skyMinP=()=>st.L.land&&st.L.gmap&&G3.ok!==false&&!st.split?-80*D:0;
+const skyMinP=()=>st.L.land&&G3.ok!==false&&!st.split?-80*D:0;
 function groundImmersive(o,hor){if(!g3Init())return false;g3Ground();g3Tex(o);const B=enuBasis(),eh=st.eyeH||0.0017,V={C:[0,0,eh],f:toWorldDir(cam.f,B),r:toWorldDir(cam.r,B),u:toWorldDir(cam.u,B),Ff:F,w:W,h:Hh,py:PY,near:Math.max(0.0004,eh*0.05),far:60000};
  const sat=discSat(),key=[...V.f,...V.u].map(x=>x.toFixed(4)).join()+"|"+W+"|"+Hh+"|"+PY.toFixed(1)+"|"+F.toFixed(1)+"|"+G3.texW+"|"+hor.join()+"|"+sat+"|"+st.L.eo+"|"+Math.round(st.t/6e4)+"|"+eh;
  if(key!==G3.imK||(sat&&(ET.q.length||ET.act||G3.imUp))){G3.imK=key;g3Begin(W,Hh);g3DrawGround(V,hor.map(c=>c/255),45);if(sat){const gl=G3.gl;gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);const ow=obsW();discTilesGL(gl,V,o,{off:[-ow[0],-ow[1]],haze:hor.map(c=>c/255),hs:45,clA:0,nls:clamp(eh/150,0.08,1)});G3.imUp=ET.up>0;gl.disable(gl.DEPTH_TEST)}}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(G3.cv,0,0);ctx.restore();return true}
@@ -2119,7 +2120,7 @@ function modeTrip(){if(RA.on)return;const R=3.4;if(st.split||!g3Init()){setMode(
  else{FL.rate=R;FL.v=0;FL.anim=FL.anim!=null?(FL.anim>=FLTOP?0.0017:FLTOP):(FL.h>100?0.0017:FLTOP)}}
 $("mini").onclick=modeTrip;
 $("dFollow").onclick=()=>setFollow(!dv.follow);
-tog("lGmap","gmap");$("dCurve").setAttribute("aria-pressed",CVD.on);$("dCurve").onclick=()=>{setDisc3D(!CVD.on);toast(CVD.on?`Disco em 3D: ${cvLabel()}. Mude a forma em Forma da Terra.`:"Disco plano de volta.")};$("cvShow").onclick=cvBarOpen;tog("dCity","city");$("dDive").onclick=()=>{panel(null);st.yaw=heading()*D;if(flyEnter(FLTOP,0.0017))toast("Descendo até "+st.obs.name+"…")};$("bRise").onclick=()=>{panel(null);dv.follow=true;$("dFollow").setAttribute("aria-pressed",true);dv.zoom=1;dv.zoomT=null;dv.px=0;dv.py=0;if(flyEnter(0.004,FLTOP))toast("Subindo até o disco…")};
+tog("lGmap","gmap");tog("lGtr","gtr");$("dCurve").setAttribute("aria-pressed",CVD.on);$("dCurve").onclick=()=>{setDisc3D(!CVD.on);toast(CVD.on?`Disco em 3D: ${cvLabel()}. Mude a forma em Forma da Terra.`:"Disco plano de volta.")};$("cvShow").onclick=cvBarOpen;tog("dCity","city");$("dDive").onclick=()=>{panel(null);st.yaw=heading()*D;if(flyEnter(FLTOP,0.0017))toast("Descendo até "+st.obs.name+"…")};$("bRise").onclick=()=>{panel(null);dv.follow=true;$("dFollow").setAttribute("aria-pressed",true);dv.zoom=1;dv.zoomT=null;dv.px=0;dv.py=0;if(flyEnter(0.004,FLTOP))toast("Subindo até o disco…")};
 for(const[id,v]of[["flyUp",1],["flyDn",-1]]){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();FL.anim=null;FL.v=v});for(const ev of["pointerup","pointerleave","pointercancel"])b.addEventListener(ev,()=>{FL.v=0})}
 $("flyLand").onclick=()=>{FL.v=0;FL.anim=0.0017};$("flyDisc").onclick=()=>{FL.v=0;FL.anim=FLTOP};$("dFollow").setAttribute("aria-pressed",dv.follow);
 $("dTop").onclick=()=>{dv.tiltT=1};$("dIncl").onclick=()=>{dv.tiltT=0.45};$("dReset").onclick=()=>{setFollow(false,true);dv.zoomT=null;dv.tiltT=0.5;dv.rot=0;dv.zoom=1;dv.px=0;dv.py=0};
