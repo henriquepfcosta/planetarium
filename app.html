@@ -165,8 +165,8 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
 .igcard b{display:block;font-size:14.5px}
 .igcard .go{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:0;background:linear-gradient(90deg,#833ab4,#e1306c,#fd9e48);color:#fff;font:700 13.5px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center}
 .igcard .no{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#a9b8cc;font-size:18px;line-height:1}
-.toast{position:fixed;z-index:2147483000;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;width:max-content;max-width:min(86vw,420px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}
-.toast.on{opacity:1}
+.toast{position:fixed;z-index:2147483000;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,8px);pointer-events:none;background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;width:max-content;max-width:min(86vw,420px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
 @media (orientation:landscape) and (max-height:560px){
  .sim .chips button{min-height:28px;font-size:11.5px}
  .sheet:not(#pMenu){inset:0 0 0 auto;width:min(420px,56vw);height:100%;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:18px 0 0 18px;background:rgba(8,18,26,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateX(105%);padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) 14px 14px;align-content:start}
@@ -382,7 +382,7 @@ body.raon #mini,body.raon #mDual,body.raon .reticle,body.raon #clTog,body.raon .
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.01-78</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-79</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1123,7 +1123,9 @@ function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Ma
  $("bPlay").textContent=st.play?"Pausar":"Rodar";document.querySelectorAll("[data-sp]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.sp===st.speed&&st.play&&!st.year));
  $("bRot").setAttribute("aria-pressed",innerWidth>innerHeight);$("bHome").hidden=!away();$("bHome").textContent=`Voltar para ${st.home.name}`;const on=!!(st.sensors&&sens.got);$("bSens").setAttribute("aria-pressed",on);$("bRecal").hidden=!on||st.mode!=="sky";$("sensTag").hidden=!on;$("bComp").classList.toggle("on",on);$("hVal").textContent=st.H.toLocaleString("pt-BR")+" km";
  if(document.activeElement!==$("dt"))$("dt").value=toLocalInput(d)}
-let toastT;function toast(m){const t=$("toast");if(t.parentNode!==document.body||t.nextElementSibling)document.body.appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4200)}
+let toastT;// cartões informativos: embaixo, por cima de qualquer botão; ficam o tempo de ler (mais longo para textos maiores) e fecham com um toque
+function toast(m){const t=$("toast");if(t.parentNode!==document.body||t.nextElementSibling)document.body.appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),clamp(2600+String(m).length*55,3500,11000))}
+$("toast").addEventListener("pointerdown",e=>{e.stopPropagation();clearTimeout(toastT);$("toast").classList.remove("on")});
 // ---------- Sensores e GPS ----------
 // O giroscópio (orientação relativa) é suave; a bússola é ruidosa e salta quando o celular fica em pé.
 // Por isso o movimento vem só do giroscópio, e a bússola apenas corrige o norte, devagar e ignorando saltos.
@@ -1981,7 +1983,7 @@ function trkSim(P,Q){let idx=P.map((_,i)=>i);for(let pass=0;pass<3;pass++){if(id
   const keep=idx.filter((_,k)=>res[k]<=lim);if(pass===2||keep.length===idx.length)return{a,b,pcx,pcy,qcx,qcy,inl:keep};idx=keep}return null}
 function trkFix(sx,sy){const g=trkGray();if(!g){toast("A câmera ainda não está pronta.");return}const P=trkPyr(g,TRK.w,TRK.h);TRK.ax=sx/TRK.k;TRK.ay=sy/TRK.k;TRK.s=1;TRK.bad=0;
  TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];toast("Pouca textura aqui para fixar. Aponte a mira para um ponto com desenho, borda ou objeto e toque de novo.");return}
- TRK.prev=P;TRK.fixed=true;TRK.lost=false;TRK.nf=0;TRK.vt=$("camV").currentTime;RA.B0=RA.B;TRK.dir=trkDirOf(sx,sy);TRK.tpl={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:1};TRK.tpl2=null;raModoUI();toast("Modelo fixado. Ande em volta (de longe fica menor, de perto, maior) e gire com o dedo para escolher o lado.")}
+ TRK.prev=P;TRK.fixed=true;TRK.lost=false;TRK.nf=0;TRK.rot=0;TRK.roll0=RA.B?rollOf(RA.B):0;trkFilters();TRK.vt=$("camV").currentTime;RA.B0=RA.B;TRK.dir=trkDirOf(sx,sy);TRK.tpl={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:1};TRK.tpl2=null;raModoUI();toast("Modelo fixado. Ande em volta (de longe fica menor, de perto, maior) e gire com o dedo para escolher o lado.")}
 function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;
  if(TRK.lost){const q=trkScreenOf(TRK.dir);if(!q||q.z<0.3)return;const px=q.x/TRK.k,py=q.y/TRK.k;if(px<6||py<6||px>TRK.w-6||py>TRK.h-6)return;if((TRK.nf=(TRK.nf||0)+1)%3)return;
   const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h),m=trkReloc(P[0],Math.round(px),Math.round(py));if(!m)return;
@@ -1990,13 +1992,20 @@ function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK
  const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1]);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
  const T=op.length>=4?trkSim(op,np):null;
  if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;
+  if(RA.B){const r1=rollOf(RA.B);let dr=r1-(TRK.roll0??r1);dr=Math.atan2(Math.sin(dr),Math.cos(dr));TRK.roll0=r1;let th=Math.atan2(T.b,T.a)-dr;th=Math.atan2(Math.sin(th),Math.cos(th));
+   const look=Math.max(0.35,Math.sin(Math.max(0,-Math.asin(clamp(RA.B.f[2],-1,1)))));if(Math.abs(th)<0.2)TRK.rot=(TRK.rot||0)+th/look}
   const I=T.inl,rs=[];for(let a=0;a<I.length&&rs.length<120;a++)for(let b=a+1;b<I.length&&rs.length<120;b+=1+(a%3)){const P0=op[I[a]],P1=op[I[b]],d0=Math.hypot(P0[0]-P1[0],P0[1]-P1[1]);if(d0<6)continue;const Q0=np[I[a]],Q1=np[I[b]];rs.push(Math.hypot(Q0[0]-Q1[0],Q0[1]-Q1[1])/d0)}
   rs.sort((x,y)=>x-y);const sc=rs.length>=5?rs[rs.length>>1]:Math.hypot(T.a,T.b);TRK.s=clamp(TRK.s*clamp(sc,0.85,1.18),0.12,8);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
  if(TRK.pts.length<22){const rad=Math.max(14,Math.min(TRK.w,TRK.h)*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
  TRK.prev=P;const out=TRK.ax<-TRK.w*0.15||TRK.ax>TRK.w*1.15||TRK.ay<-TRK.h*0.15||TRK.ay>TRK.h*1.15;
  if(TRK.bad>45||out){trkLose();return}
  // acompanhando bem: atualiza a direção no espaço e, de vez em quando, o recorte da textura (para reencontrar mesmo de outro ângulo)
+ if(TRK.tpl&&TRK.nf%8===4&&TRK.ax>16&&TRK.ay>16&&TRK.ax<TRK.w-17&&TRK.ay<TRK.h-17&&Math.abs(TRK.rot||0)<0.25){const sr=clamp(TRK.s,0.5,2);let b=-1,bx=TRK.ax,by=TRK.ay;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const v=trkNCC(P[0],TRK.tpl.p,TRK.ax+dx,TRK.ay+dy,sr);if(v>b){b=v;bx=TRK.ax+dx;by=TRK.ay+dy}}if(b>0.85){TRK.ax+=(bx-TRK.ax)*0.35;TRK.ay+=(by-TRK.ay)*0.35}}
  TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k)||TRK.dir;if((TRK.nf=(TRK.nf||0)+1)%30===0&&TRK.pts.length>=12&&TRK.ax>14&&TRK.ay>14&&TRK.ax<TRK.w-15&&TRK.ay<TRK.h-15)TRK.tpl2={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:TRK.s}}
+// filtro "One Euro" (suaviza o tremido sem atrasar o movimento)
+function oneEuro(minCut,beta,dCut=1){let x=null,dx=0,t0=0;const a=(c,dt)=>1/(1+1/(2*Math.PI*c*dt));return(v,t)=>{if(x==null||!isFinite(x)){x=v;t0=t;dx=0;return v}const dt=Math.max(1e-3,(t-t0)/1000);t0=t;dx+=a(dCut,dt)*((v-x)/dt-dx);x+=a(minCut+beta*Math.abs(dx),dt)*(v-x);return x}}
+function trkFilters(){TRK.F={x:oneEuro(1.4,0.035),y:oneEuro(1.4,0.035),s:oneEuro(0.8,0.6),da:oneEuro(1,0.8),de:oneEuro(0.9,0.6),ro:oneEuro(1.2,0.8)}}
+const rollOf=B=>Math.atan2(B.r[2],B.u[2]);
 // --- o ponto fixado continua valendo fora da imagem ---
 // direção do ponto no espaço (pelos sensores) e recorte da textura em volta dele, para reencontrá-lo quando a câmera voltar
 const TRK_FP=()=>Hh*0.95;
@@ -2010,12 +2019,17 @@ function trkReloc(I,px,py){let best=-1,bx=0,by=0;const cand=[TRK.tpl2,TRK.tpl].f
  if(best<0.72)return null;for(let r=0;r<2;r++){let b2=best,nx=bx,ny=by;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const v=trkNCC(I,t.p,bx+dx,by+dy,bs);if(v>b2){b2=v;nx=bx+dx;ny=by+dy}}bx=nx;by=ny}return[bx,by]}
 function trkLose(){TRK.lost=true;TRK.pts=[];TRK.bad=0;toast("O ponto ficou fora da imagem, mas continua fixado lá. Siga a seta e volte a apontar para ele.")}
 // coloca o ponto do modelo onde o rastreador está e aplica a escala (chegar perto aumenta)
-function raFixCam(V){const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;if(TRK.fixed&&TRK.lost&&TRK.behind)return Object.assign({},W0,{f:W0.f.map(x=>-x),r:W0.r.map(x=>-x)});const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
+function raFixCam(V){if(TRK.fixed&&TRK.F&&RA.B&&RA.B0){const t=performance.now(),el=q=>Math.asin(clamp(q.f[2],-1,1)),B=RA.B,A=RA.B0;let ro=rollOf(B)-rollOf(A);ro=Math.atan2(Math.sin(ro),Math.cos(ro));
+  const ang={da:TRK.F.da(TRK.rot||0,t),de:TRK.F.de(el(A)-el(B),t),ro:TRK.F.ro(ro,t)},W1=raOrbit(V,true,ang);if(TRK.lost&&TRK.behind)return Object.assign({},W1,{f:W1.f.map(x=>-x),r:W1.r.map(x=>-x)});
+  const fx=TRK.F.x(TRK.ax*TRK.k,t),fy=TRK.F.y(TRK.ay*TRK.k,t),sc=TRK.F.s(TRK.s,t),dx=fx-W/2,dy=fy-Hh/2,Ff=W1.Ff*sc;
+  const f2=nrm([W1.f[0]-dx/Ff*W1.r[0]+dy/Ff*W1.u[0],W1.f[1]-dx/Ff*W1.r[1]+dy/Ff*W1.u[1],W1.f[2]-dx/Ff*W1.r[2]+dy/Ff*W1.u[2]]),k=dot(W1.r,f2),r2=nrm([W1.r[0]-k*f2[0],W1.r[1]-k*f2[1],W1.r[2]-k*f2[2]]),u2=cross(r2,f2);
+  return Object.assign({},W1,{f:f2,r:r2,u:u2,Ff})}
+ const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;if(TRK.fixed&&TRK.lost&&TRK.behind)return Object.assign({},W0,{f:W0.f.map(x=>-x),r:W0.r.map(x=>-x)});const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
  const f2=nrm([W0.f[0]-dx/Ff*W0.r[0]+dy/Ff*W0.u[0],W0.f[1]-dx/Ff*W0.r[1]+dy/Ff*W0.u[1],W0.f[2]-dx/Ff*W0.r[2]+dy/Ff*W0.u[2]]),k=dot(W0.r,f2),r2=nrm([W0.r[0]-k*f2[0],W0.r[1]-k*f2[1],W0.r[2]-k*f2[2]]),u2=cross(r2,f2);
  return Object.assign({},W0,{f:f2,r:r2,u:u2,Ff})}
-function raOrbit(V,dev=true){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
- let da=dev?hd(A)-hd(B):0;da=Math.atan2(Math.sin(da),Math.cos(da))-(RA.yo||0);const de=(dev?el(A)-el(B):0)+(RA.po||0),G=!!V.Crel;
- const ro=dev?Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]):0,cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
+function raOrbit(V,dev=true,ang=null){const A=RA.B0,B=RA.B,hd=q=>Math.atan2(q.f[0],q.f[1]),el=q=>Math.asin(clamp(q.f[2],-1,1));
+ let da=ang?ang.da:dev?hd(A)-hd(B):0;da=Math.atan2(Math.sin(da),Math.cos(da))-(RA.yo||0);const de=(ang?ang.de:dev?el(A)-el(B):0)+(RA.po||0),G=!!V.Crel;
+ const ro=ang?ang.ro:dev?Math.atan2(B.r[2],B.u[2])-Math.atan2(A.r[2],A.u[2]):0,cr=Math.cos(ro),sr=Math.sin(ro),roll=(r,u)=>[[cr*r[0]+sr*u[0],cr*r[1]+sr*u[1],cr*r[2]+sr*u[2]],[-sr*r[0]+cr*u[0],-sr*r[1]+cr*u[1],-sr*r[2]+cr*u[2]]];
  if(!G){// Disco: o conjunto gira em volta do eixo do disco (o disco fica no mesmo lugar da tela) e a inclinação gira em volta do ponto mirado
   const ca=Math.cos(da),sa=Math.sin(da),Rz=v=>[v[0]*ca-v[1]*sa,v[0]*sa+v[1]*ca,v[2]],rot=(v,k,t)=>{const c=Math.cos(t),s2=Math.sin(t),kv=cross(k,v),kd=dot(k,v);return[v[0]*c+kv[0]*s2+k[0]*kd*(1-c),v[1]*c+kv[1]*s2+k[1]*kd*(1-c),v[2]*c+kv[2]*s2+k[2]*kd*(1-c)]};
   let C=Rz(V.C),T=Rz(V.T),f=Rz(V.f),r=Rz(V.r),u=Rz(V.u);const e0=Math.asin(clamp(-f[2],-1,1)),e1=clamp(e0+de,Math.min(6*D,e0),Math.max(89*D,e0)),t=-(e1-e0);
