@@ -390,7 +390,7 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-85</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-86</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1123,7 +1123,7 @@ function info(o){const s=st.sel;if(!s){$("info").hidden=true;return}$("info").hi
  $("infoBody").innerHTML=`<h3>${h}</h3><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${note?`<p class="note">${note}</p>`:""}${acts.length?`<div class="acts">${acts.map(([k,t,pr])=>`<button class="btn${pr?" p":""}" data-act="${k}">${t}</button>`).join("")}</div>`:""}`}
 const fmtD=new Intl.DateTimeFormat("pt-BR",{day:"2-digit",month:"short",year:"numeric"}),SPN={60:"1 min/s",600:"10 min/s",1800:"30 min/s",3600:"1 h/s",86400:"1 dia/s"};
 const toLocalInput=d=>{const z=n=>String(n).padStart(2,"0");return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
-function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Math.round(b.getBoundingClientRect().bottom+8)}if(CAL.open)calTick(compute());wxFetch();if(st.L.wx&&(st.mode==="disc"||st.split))wgFetch();{const on=CAMON&&((st.mode==="sky"&&!st.split)||RA.on);$("camV").hidden=!on;cv.style.mixBlendMode=on&&!RA.on?"screen":""}const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4;
+function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Math.round(b.getBoundingClientRect().bottom+8)}if(CAL.open)calTick(compute());wxFetch();radarFetch();if(st.L.wx&&(st.mode==="disc"||st.split))wgFetch();{const on=CAMON&&((st.mode==="sky"&&!st.split)||RA.on);$("camV").hidden=!on;cv.style.mixBlendMode=on&&!RA.on?"screen":""}const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4;
  $("place").textContent=st.obs.name;$("clock").textContent=`${latT(st.obs.lat)} ${lonT(st.obs.lon)} · ${fmtD.format(d)}`;
  $("tNow").textContent=fmtH.format(d);$("tState").textContent=live?"ao vivo":!st.play?"pausado":st.year?"15 dias/s":st.speed===1?"simulado":SPN[st.speed];
  $("mpPlay").innerHTML=st.play?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg>';{const live=st.play&&st.speed===1&&!st.year,t=st.year?"1 ano":live?"1×":(SPN[st.speed]||"1×");const b=$("mpSpd");if(b.textContent!==t)b.textContent=t;b.classList.toggle("live",live);b.hidden=live;$("mp").classList.toggle("sim-on",!live)}
@@ -1300,7 +1300,7 @@ const tog=(id,k)=>{$(id).onclick=()=>{st.L[k]=!st.L[k];$(id).setAttribute("aria-
 function moonIcon(o){const c=$("mIcon").getContext("2d"),c0=ctx,south=st.obs.lat<0;ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,132,132);drawMoon(66,66,60,o.ph,{ok:true,sx:66+(o.ph.wax?1:-1)*(south?-1:1)*400,sy:66},south,o.lun,true);c.strokeStyle="rgba(225,233,248,.5)";c.lineWidth=2.5;c.beginPath();c.arc(66,66,62,0,7);c.stroke();ctx=c0;
  const ph=o.ph.n==="Nova"?"Lua nova":o.ph.n==="Cheia"?"Lua cheia":o.ph.n.startsWith("Quarto")?o.ph.n:"Lua "+o.ph.n.toLowerCase(),tx=`${ph} · ${Math.round(o.ph.k*100)}%`;if($("mPh").textContent!==tx)$("mPh").textContent=tx;
  const w=wxNow(st.t),day=o.sun.alt>-0.8,ic=c=>c==null?"":c>=95?"⛈️":c>=61&&c<=67||c>=80&&c<=82?"🌧️":c>=51&&c<=57?"🌦️":c>=45&&c<=48?"🌫️":c===3?"☁️":c===2?(day?"⛅":"☁️"):day?"☀️":"🌙";
- const wt=!w?(WX.loading?"Tempo: buscando…":"Tempo: sem dados agora"):`${ic(w.wc)} ${nf(w.tp,0)} °C, ${WXC(w.wc).replace("parcialmente","parc.").replace("predominantemente limpo","quase limpo")}${w.live?" · ao vivo":""}`;
+ const wt=!w?(WX.loading?"Tempo: buscando…":"Tempo: sem dados agora"):`${ic(w.wc)} ${nf(w.tp,0)} °C, ${WXC(w.wc).replace("parcialmente","parc.").replace("predominantemente limpo","quase limpo")}${w.live?(w.radar&&w.rl>0?" · radar":" · ao vivo"):""}`;
  if($("mWx").textContent!==wt)$("mWx").textContent=wt}
 $("mWx").onclick=()=>{wxFetch();openWx()};$("mIcon").onclick=$("mPh").onclick=()=>{st.sel={kind:"moon"}};
 const TYP=t=>"Eclipse "+t;
@@ -1957,10 +1957,27 @@ function windKm(t){const d=WX.data;if(!d||!d.t||!d.t.length||WX.key!==wxKey())re
  const s=t/1000;let i=0,j=n-1;if(s<=T[0])i=0;else if(s>=T[n-1])i=n-1;else{while(j-i>1){const m=(i+j)>>1;if(T[m]<=s)i=m;else j=m}}
  const ws=d.ws[i]||0,wr=((d.wd[i]||0)+180)*D,dh=(s-T[i])/3600;return[d._cx[i]+Math.sin(wr)*ws*dh,d._cy[i]+Math.cos(wr)*ws*dh]}
 function wxNow(t){const w=wxAt(t);const c=WX.cur;if(!c||WX.key!==wxKey()||Math.abs(t-Date.now())>45*6e4||Math.abs(Date.now()-c.t*1000)>75*6e4)return w?Object.assign({},w,{live:false}):null;
- return Object.assign({},w||{},{tp:c.tp,fl:c.fl,rh:c.rh,pr:c.pr,rn:c.rn,wc:c.wc,cc:c.cc??(w&&w.cc)??0,ws:c.ws??(w&&w.ws)??0,wd:c.wd??(w&&w.wd)??0,live:true,ct:c.t})}
+ const o=Object.assign({},w||{},{tp:c.tp,fl:c.fl,rh:c.rh,pr:c.pr,rn:c.rn,wc:c.wc,cc:c.cc??(w&&w.cc)??0,ws:c.ws??(w&&w.ws)??0,wd:c.wd??(w&&w.wd)??0,live:true,ct:c.t});
+ // radar (chuva observada de verdade) tem a palavra final sobre chover ou não, quando cobre o local
+ const r=RADAR;if(r.k===radarKey()&&r.cov&&Date.now()-r.ts<25*6e4){o.radar=true;o.rt=r.t;if(r.lv>0){o.rl=r.lv;o.wc=o.wc>=95?o.wc:r.lv>0.7?65:r.lv>0.4?63:61;o.cc=Math.max(o.cc,90)}else if(isRainCode(o.wc)&&o.wc<95){o.wc=o.cc>80?3:2;o.pr=0;o.rl=0}else o.rl=0}
+ return o}
+// ---------- Radar meteorológico (RainViewer): chuva que está caindo agora, observada pelos radares ----------
+var RADAR={k:"",ts:0,t:0,lv:0,cov:false,busy:false};
+var radarKey=()=>st.obs.lat.toFixed(2)+","+st.obs.lon.toFixed(2);
+async function radarImg(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);const b=await r.blob();if(window.createImageBitmap)return createImageBitmap(b);const im=new Image();im.src=URL.createObjectURL(b);await im.decode();return im}
+function radarPix(im,rad,px=128,py=128){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,256,256);const d=x.getImageData(clamp(Math.round(px)-rad,0,255-2*rad),clamp(Math.round(py)-rad,0,255-2*rad),2*rad+1,2*rad+1).data;let best=0,any=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;any++;const Y=0.3*d[i]+0.59*d[i+1]+0.11*d[i+2],lv=clamp((235-Y)/170,0.15,1)*(d[i+3]/255);if(lv>best)best=lv}return{lv:any?best:0,n:any}}
+async function radarFetch(force){const k=radarKey();if(RADAR.busy||Math.abs(st.t-Date.now())>45*6e4)return;if(!force&&RADAR.k===k&&Date.now()-RADAR.ts<9*6e4)return;RADAR.busy=true;
+ try{const j=await (await fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"})).json(),fr=j&&j.radar&&j.radar.past&&j.radar.past[j.radar.past.length-1];if(!fr)throw 0;
+  const la=st.obs.lat.toFixed(4),lo=st.obs.lon.toFixed(4);let cov,rd;
+  try{cov=radarPix(await radarImg(`${j.host}/v2/coverage/0/256/7/${la}/${lo}/0/0_0.png`),0);rd=radarPix(await radarImg(`${j.host}${fr.path}/256/7/${la}/${lo}/2/1_0.png`),2)}
+  catch(e){// plano B: o ladrilho padrão do mapa (x, y) e o pixel do local dentro dele
+   const n=128,xf=(st.obs.lon+180)/360*n,sl=Math.sin(st.obs.lat*D),yf=(0.5-Math.log((1+sl)/(1-sl))/(4*Math.PI))*n,tx=Math.floor(xf),ty=Math.floor(yf),px=(xf-tx)*256,py=(yf-ty)*256;
+   cov=radarPix(await radarImg(`${j.host}/v2/coverage/0/256/7/${tx}/${ty}/0/0_0.png`),0,px,py);rd=radarPix(await radarImg(`${j.host}${fr.path}/256/7/${tx}/${ty}/2/1_0.png`),2,px,py)}
+  Object.assign(RADAR,{k,ts:Date.now(),t:fr.time,cov:cov.n>0,lv:rd.lv})}catch(e){console.warn("radar",e);RADAR.k=k;RADAR.ts=Date.now()-6*6e4;RADAR.cov=false}finally{RADAR.busy=false}}
 const isRainCode=c=>c!=null&&((c>=51&&c<=67)||(c>=80&&c<=82)||c>=95);
 // intensidade da chuva de 0 a 1 pelos milímetros por hora (ou pelo código do tempo, se o modelo não trouxer milímetros)
-function rainLevel(w){if(!w)return 0;const mm=w.pr??0;if(mm>0.05)return clamp(0.18+Math.log1p(mm)/Math.log1p(12)*0.82,0.18,1);if(isRainCode(w.wc))return w.wc>=95||w.wc===65||w.wc===82?0.75:w.wc===63||w.wc===81?0.5:w.wc<=57?0.2:0.32;return 0}
+function rainLevel(w){if(!w)return 0;if(w.radar)return w.rl>0?clamp(0.2+w.rl*0.8,0.2,1):0;const mm=w.pr??0;if(mm>0.05)return clamp(0.18+Math.log1p(mm)/Math.log1p(12)*0.82,0.18,1);if(isRainCode(w.wc))return w.wc>=95||w.wc===65||w.wc===82?0.75:w.wc===63||w.wc===81?0.5:w.wc<=57?0.2:0.32;return 0}
 function wxAt(t){const d=WX.data;if(!d||WX.key!==wxKey())return null;const s=t/1000,T=d.t,n=T.length;if(s<T[0]-1800||s>T[n-1]+1800)return null;let i=0,j=n-1;while(j-i>1){const m=(i+j)>>1;if(T[m]<=s)i=m;else j=m}const f=clamp((s-T[i])/((T[j]-T[i])||1),0,1),L=(a)=>a[i]==null?a[j]:a[j]==null?a[i]:a[i]+(a[j]-a[i])*f,k=f<0.5?i:j;
  return{cc:L(d.cc)||0,lo:L(d.lo)||0,mi:L(d.mi)||0,hi:L(d.hi)||0,pp:d.pp[k],tp:L(d.tp),wc:d.wc[k],ws:L(d.ws)||0,wd:d.wd[k]||0}}
 const WXC=c=>c==null?"—":c===0?"céu limpo":c===1?"predominantemente limpo":c===2?"parcialmente nublado":c===3?"nublado":c<=48?"nevoeiro":c<=55?"garoa":c<=57?"garoa gelada":c===61?"chuva fraca":c===63?"chuva":c===65?"chuva forte":c<=67?"chuva gelada":c<=77?"neve":c===80?"pancadas fracas":c===81?"pancadas de chuva":c===82?"pancadas fortes":c<=86?"neve":"trovoadas";
@@ -1986,7 +2003,7 @@ function drawClouds(o,SA){const w=wxAt(st.t);if(!w)return;const cover=clamp(w.cc
   if(den<=0.01){P[k+3]=0;continue}const sh=0.82+0.18*(1-den),cs=(dx*sv[0]+dy*sv[1]+dz*sv[2])/nn,tint=dusk*Math.max(0,cs)**2;P[k]=Math.min(255,base[0]*sh+tint*120);P[k+1]=Math.min(255,base[1]*sh+tint*40);P[k+2]=Math.min(255,base[2]*sh-tint*20);P[k+3]=255*den*(0.55+0.4*cover)}}
  WX.cx.putImageData(WX.img,0,0);ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(WX.cv,0,0,W,Hh);ctx.restore()}
 function openWx(){const w=wxNow(st.t);$("wxTitle").textContent=`Tempo em ${st.obs.name}`;
- $("wxLive").innerHTML=w&&w.live?`<b>Agora · ao vivo</b> (atualizado às ${hm(w.ct*1000)})<br>${nf(w.tp,0)} °C, sensação de ${nf(w.fl,0)} °C · ${WXC(w.wc)} · umidade ${Math.round(w.rh)}% · chuva ${nf(w.pr||0,1)} mm/h · vento ${Math.round(w.ws)} km/h · nuvens ${Math.round(w.cc)}%`:"";$("wxLive").hidden=!(w&&w.live);
+ $("wxLive").innerHTML=w&&w.live?`<b>Agora · ao vivo</b> (atualizado às ${hm(w.ct*1000)})<br>${nf(w.tp,0)} °C, sensação de ${nf(w.fl,0)} °C · ${WXC(w.wc)} · umidade ${Math.round(w.rh)}% · chuva ${nf(w.pr||0,1)} mm/h · vento ${Math.round(w.ws)} km/h · nuvens ${Math.round(w.cc)}%`:"";$("wxLive").hidden=!(w&&w.live);if(w&&w.live)$("wxLive").innerHTML+=w.radar?`<br>Radar às ${hm(w.rt*1000)}: ${w.rl>0?(w.rl>0.7?"chuva forte":w.rl>0.4?"chuva moderada":"chuva fraca")+" caindo agora":"sem chuva sobre o local"} · <a href="https://www.rainviewer.com" target="_blank" rel="noopener" style="color:#9fe8d8">dados do radar: RainViewer</a>`:RADAR.k===radarKey()&&!RADAR.cov&&RADAR.ts?"<br>Sem cobertura de radar aqui; a chuva vem só do modelo.":"";
  $("wxNow").textContent=!WX.data||WX.key!==wxKey()?(WX.loading?"Buscando a previsão…":"Sem dados do tempo agora (é preciso internet)."):!w?"Sem previsão para a data simulada (há dados de 3 dias atrás até 16 dias à frente).":`${fmtD.format(new Date(st.t))} ${fmtH.format(new Date(st.t))}: ${WXC(w.wc)}, nuvens ${Math.round(w.cc)}% (baixas ${Math.round(w.lo)}%, médias ${Math.round(w.mi)}%, altas ${Math.round(w.hi)}%), ${nf(w.tp,0)} °C, chuva ${w.pp??"—"}%, vento ${Math.round(w.ws)} km/h.`;
  const c=$("wxChart"),r=c.getBoundingClientRect(),cw=Math.max(260,r.width||320),chh=120,dp=devicePixelRatio||1;c.width=cw*dp;c.height=chh*dp;const x=c.getContext("2d");x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,cw,chh);x.font="500 10px Inter,sans-serif";
  if(WX.data){const t0=Math.floor(st.t/36e5)*36e5,bw=(cw-16)/48;for(let k=0;k<48;k++){const t=t0+k*36e5,v=wxAt(t);if(!v)continue;const hh=(chh-34)*v.cc/100,sa=altOf(st.obs.lat,st.obs.lon,sun(t));x.fillStyle=sa>0?"rgba(255,207,115,.12)":"rgba(80,110,170,.12)";x.fillRect(8+k*bw,8,bw,chh-34);x.fillStyle=v.wc>=51?"#7fa6d6":"#cfd8e3";x.fillRect(8+k*bw+0.5,chh-26-hh,bw-1,hh);
