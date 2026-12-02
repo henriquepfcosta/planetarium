@@ -389,7 +389,7 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-81</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-82</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -563,7 +563,7 @@ function goHome(){st.obs={...st.home};st.pend=null;save();syncLoc();toast(`De vo
 // ---------- Canvas ----------
 let ctx;const cv=$("sky"),ctx0=cv.getContext("2d"),mini=$("mini"),mctx=mini.getContext("2d");let W=0,Hh=0,dpr=1,F=1,PY=0,RY=0,SIMH=0;const LSC=()=>innerWidth>innerHeight&&innerHeight<560;
 ctx=ctx0;const cD=document.createElement("canvas"),xD=cD.getContext("2d"),cS=document.createElement("canvas"),xS=cS.getContext("2d");
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr}
+var RECHD=false;function resize(){dpr=Math.min(devicePixelRatio||1,RECHD?3:2);W=innerWidth;Hh=innerHeight;cv.width=W*dpr;cv.height=Hh*dpr}
 addEventListener("resize",resize);resize();
 // ---------- Câmera ----------
 function camManual(){const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pitch),sp=Math.sin(st.pitch);return{f:[sy*cp,cy*cp,sp],r:[cy,-sy,0],u:[-sy*sp,-cy*sp,cp]}}
@@ -1921,18 +1921,22 @@ const REC={on:false};
 async function recStart(){if(REC.on||REC.busy)return;if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("Este navegador não grava vídeo aqui. Use a gravação de tela do próprio celular.");return}
  // áudio: a sua voz pelo microfone (o navegador pede permissão na primeira vez)
  let mic=null;REC.busy=true;panel(null);if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}catch(e){mic=null}}REC.busy=false;
- const k=Math.min(1,1280/Math.max(W,Hh)),c=document.createElement("canvas");c.width=Math.round(W*k/2)*2;c.height=Math.round(Hh*k/2)*2;
- const types=mic?["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"],type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
- const vs=c.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...(mic?mic.getAudioTracks():[])]);
- let mr;try{mr=new MediaRecorder(ms,type?{mimeType:type,videoBitsPerSecond:6e6,audioBitsPerSecond:128000}:{})}catch(e){try{mr=new MediaRecorder(ms)}catch(e2){if(mic)mic.getTracks().forEach(t=>t.stop());toast("Não foi possível iniciar a gravação neste aparelho.");return}}
- Object.assign(REC,{on:true,c,x:c.getContext("2d"),mr,mic,chunks:[],t0:performance.now(),blob:null});$("recMic").hidden=!mic;mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
- mr.onstop=()=>{REC.blob=new Blob(REC.chunks,{type:mr.mimeType||type||"video/webm"});const sec=Math.round((performance.now()-REC.t0)/1000);$("recInfo").textContent=`${sec} s · ${(REC.blob.size/1048576).toFixed(1)} MB · ${REC.blob.type.includes("mp4")?"MP4":"WebM"}${mr.stream.getAudioTracks().length?" · com áudio":" · sem áudio"}`;$("recDone").hidden=false;$("info").hidden=true};
+ // qualidade máxima: a tela é desenhada na densidade real do aparelho e o vídeo sai nessa mesma resolução (até 2560 px no lado maior)
+ RECHD=true;resize();if(CAMON&&camStream)try{camStream.getVideoTracks()[0].applyConstraints({width:{ideal:1920},height:{ideal:1080}})}catch(e){}
+ const k=Math.min(1,2560/Math.max(cv.width,cv.height)),c=document.createElement("canvas");c.width=Math.round(cv.width*k/2)*2;c.height=Math.round(cv.height*k/2)*2;
+ const types=mic?["video/mp4;codecs=avc1.640033,mp4a.40.2","video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.4D0028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"]:["video/mp4;codecs=avc1.640033","video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1.4D0028","video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"],type=types.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
+ // um quadro do vídeo para cada quadro desenhado (sem quadros repetidos ou pulados), quando o navegador permite
+ let vs=c.captureStream(0),vt=vs.getVideoTracks()[0];if(!vt||typeof vt.requestFrame!=="function"){vs=c.captureStream(30);vt=null}const ms=new MediaStream([...vs.getVideoTracks(),...(mic?mic.getAudioTracks():[])]),vbr=Math.round(clamp(c.width*c.height*30*0.24,10e6,28e6));
+ let mr;try{mr=new MediaRecorder(ms,type?{mimeType:type,videoBitsPerSecond:vbr,audioBitsPerSecond:192000}:{videoBitsPerSecond:vbr})}catch(e){try{mr=new MediaRecorder(ms)}catch(e2){if(mic)mic.getTracks().forEach(t=>t.stop());toast("Não foi possível iniciar a gravação neste aparelho.");return}}
+ Object.assign(REC,{on:true,c,x:c.getContext("2d",{alpha:false}),vt,mr,mic,chunks:[],t0:performance.now(),blob:null});REC.x.imageSmoothingEnabled=true;REC.x.imageSmoothingQuality="high";$("recMic").hidden=!mic;mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
+ mr.onstop=()=>{REC.blob=new Blob(REC.chunks,{type:mr.mimeType||type||"video/webm"});const sec=Math.round((performance.now()-REC.t0)/1000);$("recInfo").textContent=`${sec} s · ${REC.c.width}×${REC.c.height} · ${(REC.blob.size/1048576).toFixed(1)} MB · ${REC.blob.type.includes("mp4")?"MP4":"WebM"}${mr.stream.getAudioTracks().length?" · com áudio":" · sem áudio"}`;$("recDone").hidden=false;$("info").hidden=true};
  mr.start(1000);$("recBar").hidden=false;$("recDone").hidden=true;toast(mic?"Gravando com a sua voz: céu, câmera e simulação, sem os menus.":"Gravando sem áudio (microfone não permitido). Para gravar a voz, libere o microfone para este site.")}
-function recStop(){if(!REC.on)return;REC.on=false;$("recBar").hidden=true;try{REC.mr.stop()}catch(e){}if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}}
+function recStop(){if(!REC.on)return;REC.on=false;RECHD=false;resize();$("recBar").hidden=true;try{REC.mr.stop()}catch(e){}if(REC.mic){REC.mic.getTracks().forEach(t=>t.stop());REC.mic=null}}
 function recFrame(){if(!REC.on)return;const x=REC.x,w=REC.c.width,h=REC.c.height,s=w/W;x.setTransform(1,0,0,1,0,0);x.fillStyle="#000";x.fillRect(0,0,w,h);const v=$("camV");
  if(CAMON&&!v.hidden&&v.videoWidth){const sc=Math.max(w/v.videoWidth,h/v.videoHeight),dw=v.videoWidth*sc,dh=v.videoHeight*sc;x.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh)}
  const camOn=CAMON&&!v.hidden&&v.videoWidth;if(camOn&&!RA.on)x.globalCompositeOperation="screen";x.drawImage(cv,0,0,w,h);x.globalCompositeOperation="source-over";const d=new Date(st.t),live=st.speed===1&&st.play&&Math.abs(st.t-Date.now())<9e4,l2=`${st.obs.name} · ${fmtD.format(d)} ${fmtH.format(d)}`+(live?" · ao vivo":st.play?` · simulação ${SPN[st.speed]||""}`:" · simulado");
  x.font=`600 ${Math.round(13*s)}px Inter,sans-serif`;const tw=Math.max(x.measureText(l2).width,90*s)+24*s;x.fillStyle="rgba(3,7,15,.55)";x.fillRect(10*s,h-56*s,tw,44*s);x.fillStyle="#ffcf73";x.font=`700 ${Math.round(12*s)}px "Chakra Petch",sans-serif`;x.fillText("PLANETARIUM",22*s,h-38*s);x.fillStyle="#eef0ea";x.font=`500 ${Math.round(12*s)}px Inter,sans-serif`;x.fillText(l2,22*s,h-20*s);
+ if(REC.vt)try{REC.vt.requestFrame()}catch(e){}
  const sec=(performance.now()-REC.t0)/1000;$("recT").textContent=`${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`;if(sec>300){recStop();toast("Gravação encerrada no limite de 5 minutos.")}}
 async function recSave(){if(!REC.blob)return;const ext=REC.blob.type.includes("mp4")?"mp4":"webm",d=new Date(),nm=`planetarium-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}-${String(d.getHours()).padStart(2,"0")}${String(d.getMinutes()).padStart(2,"0")}.${ext}`,file=new File([REC.blob],nm,{type:REC.blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Planetarium"});return}}catch(e){if(e&&e.name==="AbortError")return}
