@@ -171,8 +171,10 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
 .locinfo{margin:2px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;line-height:1.5}.locinfo b{font-size:15px}.locinfo .g{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:6px}.locinfo .g span:nth-child(odd){color:var(--mut,#9fb0c0)}
 .recents{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.recents:empty{display:none}.recents button{padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:500 12.5px Inter,sans-serif}.recents button.real{border-color:rgba(127,214,196,.6);color:#9fe8d8}
 #place,#clock{cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}#place{text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px}
-.toast{position:fixed;z-index:2147483000;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,8px);pointer-events:none;background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;width:max-content;max-width:min(86vw,420px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.toast{position:fixed;z-index:2147483000;left:50%;top:auto;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,8px);pointer-events:none;background:rgba(10,18,28,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.45);border:1px solid var(--line);border-radius:12px;padding:10px 46px 10px 16px;font-size:14px;width:max-content;max-width:min(90vw,440px);line-height:1.4;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
+.toast .tx{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer}
+.toast .tx:active{background:rgba(255,255,255,.25)}
 @media (orientation:landscape) and (max-height:560px){
  .sim .chips button{min-height:28px;font-size:11.5px}
  .sheet:not(#pMenu){inset:0 0 0 auto;width:min(420px,56vw);height:100%;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:18px 0 0 18px;background:rgba(8,18,26,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transform:translateX(105%);padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 14px) 14px 14px;align-content:start}
@@ -390,7 +392,7 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.04-87</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.04-88</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1134,7 +1136,7 @@ function hud(){mTogSync();{const b=document.querySelector(".brand");if(b)HDRB=Ma
  $("bRot").setAttribute("aria-pressed",innerWidth>innerHeight);$("bHome").hidden=!away();$("bHome").textContent=`Voltar para ${st.home.name}`;const on=!!(st.sensors&&sens.got);$("bSens").setAttribute("aria-pressed",on);$("bRecal").hidden=!on||st.mode!=="sky";$("sensTag").hidden=!on;$("bComp").classList.toggle("on",on);$("hVal").textContent=st.H.toLocaleString("pt-BR")+" km";
  if(document.activeElement!==$("dt"))$("dt").value=toLocalInput(d)}
 let toastT;// cartões informativos: embaixo, por cima de qualquer botão; ficam o tempo de ler (mais longo para textos maiores) e fecham com um toque
-function toast(m){const t=$("toast");if(t.parentNode!==document.body||t.nextElementSibling)document.body.appendChild(t);t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),clamp(2600+String(m).length*55,3500,11000))}
+function toast(m){const t=$("toast");if(t.parentNode!==document.body||t.nextElementSibling)document.body.appendChild(t);t.textContent=m;const x=document.createElement("button");x.className="tx";x.type="button";x.setAttribute("aria-label","Fechar aviso");x.textContent="✕";t.appendChild(x);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),clamp(2600+String(m).length*55,3500,11000))}
 $("toast").addEventListener("pointerdown",e=>{e.stopPropagation();clearTimeout(toastT);$("toast").classList.remove("on")});
 // ---------- Sensores e GPS ----------
 // O giroscópio (orientação relativa) é suave; a bússola é ruidosa e salta quando o celular fica em pé.
