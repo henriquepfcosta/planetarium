@@ -390,7 +390,7 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.02-86</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.04-87</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -1300,7 +1300,7 @@ const tog=(id,k)=>{$(id).onclick=()=>{st.L[k]=!st.L[k];$(id).setAttribute("aria-
 function moonIcon(o){const c=$("mIcon").getContext("2d"),c0=ctx,south=st.obs.lat<0;ctx=c;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,132,132);drawMoon(66,66,60,o.ph,{ok:true,sx:66+(o.ph.wax?1:-1)*(south?-1:1)*400,sy:66},south,o.lun,true);c.strokeStyle="rgba(225,233,248,.5)";c.lineWidth=2.5;c.beginPath();c.arc(66,66,62,0,7);c.stroke();ctx=c0;
  const ph=o.ph.n==="Nova"?"Lua nova":o.ph.n==="Cheia"?"Lua cheia":o.ph.n.startsWith("Quarto")?o.ph.n:"Lua "+o.ph.n.toLowerCase(),tx=`${ph} · ${Math.round(o.ph.k*100)}%`;if($("mPh").textContent!==tx)$("mPh").textContent=tx;
  const w=wxNow(st.t),day=o.sun.alt>-0.8,ic=c=>c==null?"":c>=95?"⛈️":c>=61&&c<=67||c>=80&&c<=82?"🌧️":c>=51&&c<=57?"🌦️":c>=45&&c<=48?"🌫️":c===3?"☁️":c===2?(day?"⛅":"☁️"):day?"☀️":"🌙";
- const wt=!w?(WX.loading?"Tempo: buscando…":"Tempo: sem dados agora"):`${ic(w.wc)} ${nf(w.tp,0)} °C, ${WXC(w.wc).replace("parcialmente","parc.").replace("predominantemente limpo","quase limpo")}${w.live?(w.radar&&w.rl>0?" · radar":" · ao vivo"):""}`;
+ const wt=!w?(WX.loading?"Tempo: atualizando…":navigator.onLine===false?"Tempo: sem internet":WX.fails?"Tempo: tentando de novo…":"Tempo: atualizando…"):`${ic(w.wc)} ${nf(w.tp,0)} °C, ${WXC(w.wc).replace("parcialmente","parc.").replace("predominantemente limpo","quase limpo")}${w.live?(w.radar&&w.rl>0?" · radar":" · ao vivo"):""}`;
  if($("mWx").textContent!==wt)$("mWx").textContent=wt}
 $("mWx").onclick=()=>{wxFetch();openWx()};$("mIcon").onclick=$("mPh").onclick=()=>{st.sel={kind:"moon"}};
 const TYP=t=>"Eclipse "+t;
@@ -1945,18 +1945,30 @@ async function recSave(){if(!REC.blob)return;const ext=REC.blob.type.includes("m
  const a=document.createElement("a");a.href=URL.createObjectURL(REC.blob);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 // ---------- Tempo e nuvens (Open-Meteo) ----------
 const WX={data:null,key:"",ts:0,last:0,loading:false,cv:null,cx:null,img:null};
-try{const c=JSON.parse(localStorage.getItem("planetarium-wx")||"null");if(c&&c.data){WX.data=c.data;WX.key=c.key;WX.ts=c.ts;WX.cur=c.cur||null}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("planetarium-wx")||"null");if(c&&c.data){WX.data=c.data;WX.key=c.key;WX.ts=c.ts;WX.cur=c.cur||null;localStorage.removeItem("planetarium-wx");setTimeout(()=>wxCache(c.key,{data:c.data,cur:c.cur||null,ts:c.ts}),0)}}catch(e){}
 const wxKey=()=>st.obs.lat.toFixed(1)+","+st.obs.lon.toFixed(1);
-async function wxFetch(force){const k=wxKey();if(WX.loading)return;const ttl=Math.abs(st.t-Date.now())<36e5?6e5:36e5;if(!force&&WX.key===k&&Date.now()-WX.ts<ttl)return;if(!force&&Date.now()-WX.last<3e4)return;WX.loading=true;WX.last=Date.now();
- const u=`https://api.open-meteo.com/v1/forecast?latitude=${st.obs.lat.toFixed(3)}&longitude=${st.obs.lon.toFixed(3)}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,showers,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,precipitation,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&timeformat=unixtime&timezone=UTC&past_days=3&forecast_days=16`;
- try{const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json(),h=j.hourly;if(!h||!h.time)throw 0;WX.data={t:h.time,cc:h.cloud_cover,lo:h.cloud_cover_low,mi:h.cloud_cover_mid,hi:h.cloud_cover_high,pp:h.precipitation_probability,tp:h.temperature_2m,wc:h.weather_code,ws:h.wind_speed_10m,wd:h.wind_direction_10m,pr:h.precipitation};WX.key=k;WX.ts=Date.now();const c=j.current;WX.cur=c&&c.time?{t:c.time,tp:c.temperature_2m,fl:c.apparent_temperature,rh:c.relative_humidity_2m,pr:c.precipitation,rn:(c.rain||0)+(c.showers||0),wc:c.weather_code,cc:c.cloud_cover,ws:c.wind_speed_10m,wd:c.wind_direction_10m}:null;
-  try{localStorage.setItem("planetarium-wx",JSON.stringify({data:WX.data,key:k,ts:WX.ts,cur:WX.cur}))}catch(e){}}catch(e){console.warn("Tempo indisponível",e)}WX.loading=false}
+// cópia guardada por local (até 6 lugares): ao abrir o app ou trocar de cidade, mostra na hora o último dado conhecido enquanto busca o novo
+function wxCache(k,v){let m={};try{m=JSON.parse(localStorage.getItem("planetarium-wx-v2")||"{}")}catch(e){}if(v===undefined)return m[k]||null;m[k]=v;const ks=Object.keys(m).sort((a,b)=>(m[b].ts||0)-(m[a].ts||0));for(const x of ks.slice(6))delete m[x];try{localStorage.setItem("planetarium-wx-v2",JSON.stringify(m))}catch(e){}}
+const wxCur=c=>c&&c.time?{t:c.time,tp:c.temperature_2m,fl:c.apparent_temperature,rh:c.relative_humidity_2m,pr:c.precipitation,rn:(c.rain||0)+(c.showers||0),wc:c.weather_code,cc:c.cloud_cover,ws:c.wind_speed_10m,wd:c.wind_direction_10m}:null;
+function wxUse(k){if(WX.key===k)return;const c=wxCache(k);if(c){WX.data=c.data;WX.cur=c.cur||null;WX.ts=c.ts||0}else{WX.data=null;WX.cur=null;WX.ts=0}WX.key=k}
+// duas buscas em paralelo: a rápida (só as condições de agora, chega em ~1 s) e a completa (previsão hora a hora); se falhar, tenta de novo logo (3 s, 6 s, 12 s… até 1 min)
+async function wxFetch(force){const k=wxKey();wxUse(k);if(WX.loading)return;const live=Math.abs(st.t-Date.now())<36e5,ttl=live?6e5:36e5;
+ if(!force&&WX.data&&Date.now()-WX.ts<ttl&&(!live||(WX.cur&&Date.now()-WX.cur.t*1000<20*6e4)))return;if(!force&&Date.now()<(WX.next||0))return;WX.loading=true;WX.last=Date.now();
+ const la=st.obs.lat.toFixed(3),lo=st.obs.lon.toFixed(3),base=`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&timeformat=unixtime&timezone=UTC`,CUR="&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,rain,showers,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,is_day";
+ const get=async(u,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal,cache:"no-store"});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+ const save=()=>wxCache(k,{data:WX.data,cur:WX.cur,ts:WX.ts});
+ const quick=get(base+CUR,7000).then(j=>{if(wxKey()!==k)return;const c=wxCur(j.current);if(c){WX.cur=c;save()}});
+ const full=get(base+CUR+"&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability,precipitation,temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&past_days=3&forecast_days=16",15000).then(j=>{const h=j.hourly;if(!h||!h.time)throw new Error("sem previsão");if(wxKey()!==k)return;
+  WX.data={t:h.time,cc:h.cloud_cover,lo:h.cloud_cover_low,mi:h.cloud_cover_mid,hi:h.cloud_cover_high,pp:h.precipitation_probability,tp:h.temperature_2m,wc:h.weather_code,ws:h.wind_speed_10m,wd:h.wind_direction_10m,pr:h.precipitation};WX.ts=Date.now();const c=wxCur(j.current);if(c&&(!WX.cur||c.t>=WX.cur.t))WX.cur=c;save()});
+ const r=await Promise.allSettled([quick,full]);WX.loading=false;if(r.every(x=>x.status==="rejected")){WX.fails=(WX.fails||0)+1;WX.next=Date.now()+Math.min(6e4,3e3*2**(WX.fails-1));console.warn("Tempo indisponível",r[0].reason)}else{WX.fails=0;WX.next=0}}
+// ao abrir o app ou voltar para ele: atualiza o tempo e o radar na hora
+{const fresh=()=>{if(document.hidden)return;setTimeout(()=>{try{wxFetch(true);radarFetch(true)}catch(e){}},50)};document.addEventListener("visibilitychange",fresh);addEventListener("pageshow",fresh);addEventListener("online",fresh);setTimeout(fresh,300)}
 // quanto o vento já levou as nuvens (km para leste e para norte), somando hora a hora a previsão
 function windKm(t){const d=WX.data;if(!d||!d.t||!d.t.length||WX.key!==wxKey())return[0,0];const T=d.t,n=T.length;
  if(!d._cx){const cx=new Float64Array(n),cy=new Float64Array(n);for(let i=1;i<n;i++){const dh=(T[i]-T[i-1])/3600,ws=((d.ws[i-1]||0)+(d.ws[i]||0))/2,wr=((d.wd[i-1]||0)+180)*D;cx[i]=cx[i-1]+Math.sin(wr)*ws*dh;cy[i]=cy[i-1]+Math.cos(wr)*ws*dh}d._cx=cx;d._cy=cy}
  const s=t/1000;let i=0,j=n-1;if(s<=T[0])i=0;else if(s>=T[n-1])i=n-1;else{while(j-i>1){const m=(i+j)>>1;if(T[m]<=s)i=m;else j=m}}
  const ws=d.ws[i]||0,wr=((d.wd[i]||0)+180)*D,dh=(s-T[i])/3600;return[d._cx[i]+Math.sin(wr)*ws*dh,d._cy[i]+Math.cos(wr)*ws*dh]}
-function wxNow(t){const w=wxAt(t);const c=WX.cur;if(!c||WX.key!==wxKey()||Math.abs(t-Date.now())>45*6e4||Math.abs(Date.now()-c.t*1000)>75*6e4)return w?Object.assign({},w,{live:false}):null;
+function wxNow(t){if(WX.key!==wxKey())wxUse(wxKey());const w=wxAt(t);const c=WX.cur;if(!c||Math.abs(t-Date.now())>45*6e4||Math.abs(Date.now()-c.t*1000)>75*6e4)return w?Object.assign({},w,{live:false}):null;
  const o=Object.assign({},w||{},{tp:c.tp,fl:c.fl,rh:c.rh,pr:c.pr,rn:c.rn,wc:c.wc,cc:c.cc??(w&&w.cc)??0,ws:c.ws??(w&&w.ws)??0,wd:c.wd??(w&&w.wd)??0,live:true,ct:c.t});
  // radar (chuva observada de verdade) tem a palavra final sobre chover ou não, quando cobre o local
  const r=RADAR;if(r.k===radarKey()&&r.cov&&Date.now()-r.ts<25*6e4){o.radar=true;o.rt=r.t;if(r.lv>0){o.rl=r.lv;o.wc=o.wc>=95?o.wc:r.lv>0.7?65:r.lv>0.4?63:61;o.cc=Math.max(o.cc,90)}else if(isRainCode(o.wc)&&o.wc<95){o.wc=o.cc>80?3:2;o.pr=0;o.rl=0}else o.rl=0}
@@ -1967,7 +1979,7 @@ var radarKey=()=>st.obs.lat.toFixed(2)+","+st.obs.lon.toFixed(2);
 async function radarImg(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);const b=await r.blob();if(window.createImageBitmap)return createImageBitmap(b);const im=new Image();im.src=URL.createObjectURL(b);await im.decode();return im}
 function radarPix(im,rad,px=128,py=128){const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,256,256);const d=x.getImageData(clamp(Math.round(px)-rad,0,255-2*rad),clamp(Math.round(py)-rad,0,255-2*rad),2*rad+1,2*rad+1).data;let best=0,any=0;
  for(let i=0;i<d.length;i+=4){if(d[i+3]<40)continue;any++;const Y=0.3*d[i]+0.59*d[i+1]+0.11*d[i+2],lv=clamp((235-Y)/170,0.15,1)*(d[i+3]/255);if(lv>best)best=lv}return{lv:any?best:0,n:any}}
-async function radarFetch(force){const k=radarKey();if(RADAR.busy||Math.abs(st.t-Date.now())>45*6e4)return;if(!force&&RADAR.k===k&&Date.now()-RADAR.ts<9*6e4)return;RADAR.busy=true;
+async function radarFetch(force){const k=radarKey();if(RADAR.busy||Math.abs(st.t-Date.now())>45*6e4)return;if(!force&&RADAR.k!==k)force=true;if(!force&&RADAR.k===k&&Date.now()-RADAR.ts<9*6e4)return;RADAR.busy=true;
  try{const j=await (await fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"})).json(),fr=j&&j.radar&&j.radar.past&&j.radar.past[j.radar.past.length-1];if(!fr)throw 0;
   const la=st.obs.lat.toFixed(4),lo=st.obs.lon.toFixed(4);let cov,rd;
   try{cov=radarPix(await radarImg(`${j.host}/v2/coverage/0/256/7/${la}/${lo}/0/0_0.png`),0);rd=radarPix(await radarImg(`${j.host}${fr.path}/256/7/${la}/${lo}/2/1_0.png`),2)}
