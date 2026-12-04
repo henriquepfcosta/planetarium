@@ -392,7 +392,7 @@ body:has(.sheet.open) .twochip{display:none!important}.twochip{position:fixed;z-
       <p class="small" id="airMsg"></p>
     </details>
     <button class="btn" id="sheetClose">Fechar</button>
-    <p class="small" style="text-align:center">Planetarium · versão 2026.12.04-88</p>
+    <p class="small" style="text-align:center">Planetarium · versão 2026.12.04-89</p>
   </div>
   <div class="gen" id="gen" hidden>
     <div class="gtop"><div class="gtit"><b>Criação</b><span>Gênesis 1 · no modelo do disco</span></div><button id="gClose" aria-label="Fechar">✕</button></div>
@@ -2085,7 +2085,7 @@ function raBasis(){const E=RA.e,a=E.a*D,b=E.b*D,g=E.g*D,ca=Math.cos(a),sa=Math.s
 // a câmera do modelo gira junto com o celular, a partir da posição em que a RA começou (ou foi recentrada):
 // o modelo fica parado na sala e é desenhado na tela inteira, sem cortes
 function raFrame(){try{raFrame0()}catch(e){console.warn(e)}try{raMesaTick()}catch(e){}}
-function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;if(RA.modo==="fixar"){if(TRK.fixed&&TRK.lost){const q=trkScreenOf(TRK.dir),ar=$("raArrow");if(q){TRK.ax=q.x/TRK.k;TRK.ay=q.y/TRK.k;TRK.behind=q.z<0.15;const off=q.z<0.15||q.x<0||q.y<0||q.x>W||q.y>Hh;if(off){const a=Math.atan2(q.ry,q.rx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`}else ar.hidden=true}}else if(!TRK.lost)$("raArrow").hidden=true;if(!TRK.fixed){RA.B0=B;const m=$("raMira");m.style.left=(TRK.px??W/2)+"px";m.style.top=(TRK.py??Hh/2)+"px"}try{trkStep()}catch(e){console.warn(e)}}return}
+function raFrame0(){if(!RA.e)return;const B=raBasis();if(!RA.B0)RA.B0=B;RA.B=B;const H=RA.H||(RA.H=[]);H.push({t:performance.now(),B});if(H.length>40)H.shift();if(RA.orbit){$("raArrow").hidden=true;RA.lost=0;if(RA.modo==="fixar"){if(TRK.fixed&&TRK.lost){const q=trkScreenOf(TRK.dir),ar=$("raArrow");if(q){TRK.ax=q.x/TRK.k;TRK.ay=q.y/TRK.k;TRK.behind=q.z<0.15;const off=q.z<0.15||q.x<0||q.y<0||q.x>W||q.y>Hh;if(off){const a=Math.atan2(q.ry,q.rx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`}else ar.hidden=true}}else if(!TRK.lost)$("raArrow").hidden=true;if(!TRK.fixed){RA.B0=B;const m=$("raMira");m.style.left=(TRK.px??W/2)+"px";m.style.top=(TRK.py??Hh/2)+"px"}try{trkStep()}catch(e){console.warn(e)}}return}
  // modelo fora da tela: seta na borda apontando para ele e, se continuar perdido, volta sozinho para a frente
  const A=RA.B0.f,dz=dot(A,B.f),Fp=Hh*0.95,dx=dot(A,B.r)*Fp,dy=-dot(A,B.u)*Fp,off=dz<0.15||Math.abs(dx/Math.max(dz,0.15))>W*0.55||Math.abs(dy/Math.max(dz,0.15))>Hh*0.55,ar=$("raArrow");
  if(off){const a=Math.atan2(dy,dx),Rx=W/2-34,Ry=Hh/2-150;ar.hidden=false;ar.style.transform=`translate(${(W/2+Math.cos(a)*Rx-22).toFixed(0)}px,${(Hh/2+Math.sin(a)*Ry-22).toFixed(0)}px) rotate(${a.toFixed(3)}rad)`;
@@ -2105,7 +2105,7 @@ function trkGray(){const v=$("camV");if(!CAMON||!v.videoWidth)return null;const 
 function trkPyr(g,w,h){const L=[{g,w,h}];while(L.length<3&&L[L.length-1].w>=48){const p=L[L.length-1],w2=p.w>>1,h2=p.h>>1,o=new Float32Array(w2*h2);
  for(let y=0;y<h2;y++)for(let x=0;x<w2;x++){const i=2*y*p.w+2*x;o[y*w2+x]=(p.g[i]+p.g[i+1]+p.g[i+p.w]+p.g[i+p.w+1])/4}L.push({g:o,w:w2,h:h2})}return L}
 function trkS(I,x,y){const w=I.w,h=I.h;x=x<0?0:x>w-1.001?w-1.001:x;y=y<0?0:y>h-1.001?h-1.001:y;const x0=x|0,y0=y|0,fx=x-x0,fy=y-y0,i=y0*w+x0,g=I.g;return g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+w]*(1-fx)*fy+g[i+w+1]*fx*fy}
-function trkLK(A,B,x,y){const Rr=4;let gx=0,gy=0;for(let l=A.length-1;l>=0;l--){gx*=2;gy*=2;const I=A[l],J=B[l],q=1/(1<<l),px=x*q,py=y*q;let Gxx=0,Gxy=0,Gyy=0;const T=[],IX=[],IY=[];
+function trkLK(A,B,x,y,ix0=0,iy0=0){const Rr=4;let gx=ix0/(1<<A.length),gy=iy0/(1<<A.length);for(let l=A.length-1;l>=0;l--){gx*=2;gy*=2;const I=A[l],J=B[l],q=1/(1<<l),px=x*q,py=y*q;let Gxx=0,Gxy=0,Gyy=0;const T=[],IX=[],IY=[];
   for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++){const ix=(trkS(I,px+i+1,py+j)-trkS(I,px+i-1,py+j))/2,iy=(trkS(I,px+i,py+j+1)-trkS(I,px+i,py+j-1))/2;IX.push(ix);IY.push(iy);T.push(trkS(I,px+i,py+j));Gxx+=ix*ix;Gxy+=ix*iy;Gyy+=iy*iy}
   const det=Gxx*Gyy-Gxy*Gxy;if(det<1)return null;let vx=gx,vy=gy;
   for(let it=0;it<7;it++){let bx=0,by=0,k=0;for(let j=-Rr;j<=Rr;j++)for(let i=-Rr;i<=Rr;i++,k++){const d=T[k]-trkS(J,px+i+vx,py+j+vy);bx+=d*IX[k];by+=d*IY[k]}
@@ -2114,52 +2114,61 @@ function trkLK(A,B,x,y){const Rr=4;let gx=0,gy=0;for(let l=A.length-1;l>=0;l--){
 function trkFind(I,cx,cy,rad,n,have){const w=I.w,g=I.g,c=[];let mx=0;const x0=Math.max(4,Math.round(cx-rad)),x1=Math.min(w-5,Math.round(cx+rad)),y0=Math.max(4,Math.round(cy-rad)),y1=Math.min(I.h-5,Math.round(cy+rad));
  for(let y=y0;y<=y1;y+=2)for(let x=x0;x<=x1;x+=2){let a=0,b=0,d=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const k=(y+j)*w+x+i,ix=(g[k+1]-g[k-1])/2,iy=(g[k+w]-g[k-w])/2;a+=ix*ix;b+=ix*iy;d+=iy*iy}
   const m=(a+d)/2-Math.sqrt(((a-d)/2)**2+b*b);if(m>mx)mx=m;c.push([m,x,y])}
- c.sort((p,q)=>q[0]-p[0]);const out=[],near=(L,x,y)=>L.some(p=>(p[0]-x)**2+(p[1]-y)**2<16);for(const[m,x,y]of c){if(out.length>=n||m<Math.max(6,mx*0.008))break;if(near(out,x,y)||near(have,x,y))continue;out.push([x,y])}return out}
+ c.sort((p,q)=>q[0]-p[0]);const out=[],near=(L,x,y)=>L.some(p=>(p[0]-x)**2+(p[1]-y)**2<16);for(const[m,x,y]of c){if(out.length>=n||m<Math.max(150,mx*0.01))break;if(near(out,x,y)||near(have,x,y))continue;out.push([x,y])}return out}
 function trkSim(P,Q){let idx=P.map((_,i)=>i);for(let pass=0;pass<3;pass++){if(idx.length<4)return null;let pcx=0,pcy=0,qcx=0,qcy=0;for(const i of idx){pcx+=P[i][0];pcy+=P[i][1];qcx+=Q[i][0];qcy+=Q[i][1]}const n=idx.length;pcx/=n;pcy/=n;qcx/=n;qcy/=n;
   let sa=0,sb=0,sp=0;for(const i of idx){const px=P[i][0]-pcx,py=P[i][1]-pcy,qx=Q[i][0]-qcx,qy=Q[i][1]-qcy;sa+=px*qx+py*qy;sb+=px*qy-py*qx;sp+=px*px+py*py}if(sp<1e-6)return null;const a=sa/sp,b=sb/sp;
   const res=idx.map(i=>{const px=P[i][0]-pcx,py=P[i][1]-pcy;return Math.hypot(a*px-b*py+qcx-Q[i][0],b*px+a*py+qcy-Q[i][1])}),md=[...res].sort((x,y)=>x-y)[res.length>>1],lim=Math.max(0.8,md*2.5);
   const keep=idx.filter((_,k)=>res[k]<=lim);if(pass===2||keep.length===idx.length)return{a,b,pcx,pcy,qcx,qcy,inl:keep};idx=keep}return null}
 function trkFix(sx,sy){const g=trkGray();if(!g){toast("A câmera ainda não está pronta.");return}const P=trkPyr(g,TRK.w,TRK.h);TRK.ax=sx/TRK.k;TRK.ay=sy/TRK.k;TRK.s=1;TRK.bad=0;
- TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];toast("Pouca textura aqui para fixar. Aponte a mira para um ponto com desenho, borda ou objeto e toque de novo.");return}
- TRK.prev=P;TRK.fixed=true;TRK.lost=false;TRK.nf=0;TRK.rot=0;TRK.roll0=RA.B?rollOf(RA.B):0;trkFilters();TRK.vt=$("camV").currentTime;RA.B0=RA.B;TRK.dir=trkDirOf(sx,sy);TRK.tpl={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:1};TRK.tpl2=null;raModoUI();toast("Modelo fixado. Ande em volta (de longe fica menor, de perto, maior) e gire com o dedo para escolher o lado.")}
-function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;
- if(TRK.lost){const q=trkScreenOf(TRK.dir);if(!q||q.z<0.3)return;const px=q.x/TRK.k,py=q.y/TRK.k;if(px<6||py<6||px>TRK.w-6||py>TRK.h-6)return;if((TRK.nf=(TRK.nf||0)+1)%3)return;
-  const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h),m=trkReloc(P[0],Math.round(px),Math.round(py));if(!m)return;
-  TRK.ax=m[0];TRK.ay=m[1];TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);if(TRK.pts.length<4){TRK.pts=[];return}TRK.prev=P;TRK.lost=false;TRK.bad=0;toast("Ponto reencontrado.");return}
+ TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,Math.min(TRK.w,TRK.h)*0.3,40,[]);const pouca=TRK.pts.length<4;if(pouca)TRK.pts=[];
+ TRK.pts=TRK.pts.slice(0,40);TRK.prev=P;TRK.fixed=true;TRK.lost=false;TRK.nf=0;TRK.rot=0;TRK.roll0=RA.B?rollOf(RA.B):0;trkFilters();TRK.vt=$("camV").currentTime;RA.B0=RA.B;TRK.dir=trkDirOf(sx,sy,raBAt(TRK_LAT));TRK.tpl={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:1};TRK.tpl2=null;raModoUI();toast(pouca?"Modelo fixado. Aqui tem pouca textura (chão ou parede lisa): ele fica no lugar quando você gira o celular, mas para andar em volta prefira um ponto com desenho, borda ou objeto.":"Modelo fixado. Ande em volta (de longe fica menor, de perto, maior) e gire com o dedo para escolher o lado.")}
+// cada quadro: os sensores dizem para onde o ponto foi quando o celular gira (previsão); a imagem só corrige o que os sensores não veem
+// (andar em volta, chegar perto). Se a imagem não concorda com os sensores ou tem pouca textura (cortina, parede lisa), vale a previsão:
+// o ponto não "escorrega" junto com a câmera nem gruda em outra coisa.
+function trkStep(){if(!TRK.fixed)return;const v=$("camV");if(v.currentTime===TRK.vt)return;TRK.vt=v.currentTime;const Bv=raBAt(TRK_LAT),mn=Math.min(TRK.w,TRK.h);
+ if(TRK.lost){const q=trkScreenOf(TRK.dir,Bv);if(!q||q.z<0.3)return;const px=q.x/TRK.k,py=q.y/TRK.k;if(px<TRK.w*0.15||py<TRK.h*0.12||px>TRK.w*0.85||py>TRK.h*0.88)return;if((TRK.nf=(TRK.nf||0)+1)%2)return;
+  const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h),m=trkReloc(P[0],Math.round(px),Math.round(py),Math.round(mn*0.12));
+  TRK.ax=m?m[0]:px;TRK.ay=m?m[1]:py;TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k,Bv)||TRK.dir;TRK.pts=trkFind(P[0],TRK.ax,TRK.ay,mn*0.3,40,[]);TRK.prev=P;TRK.lost=false;TRK.bad=0;toast("Ponto reencontrado.");return}
  const g=trkGray();if(!g)return;const P=trkPyr(g,TRK.w,TRK.h);
- const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1]);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
- const T=op.length>=4?trkSim(op,np):null;
- if(T){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy;TRK.ax=T.a*ax-T.b*ay+T.qcx;TRK.ay=T.b*ax+T.a*ay+T.qcy;
-  if(RA.B){const r1=rollOf(RA.B);let dr=r1-(TRK.roll0??r1);dr=Math.atan2(Math.sin(dr),Math.cos(dr));TRK.roll0=r1;let th=Math.atan2(T.b,T.a)-dr;th=Math.atan2(Math.sin(th),Math.cos(th));
-   const look=Math.max(0.35,Math.sin(Math.max(0,-Math.asin(clamp(RA.B.f[2],-1,1)))));if(Math.abs(th)<0.2)TRK.rot=(TRK.rot||0)+th/look}
-  const I=T.inl,rs=[];for(let a=0;a<I.length&&rs.length<120;a++)for(let b=a+1;b<I.length&&rs.length<120;b+=1+(a%3)){const P0=op[I[a]],P1=op[I[b]],d0=Math.hypot(P0[0]-P1[0],P0[1]-P1[1]);if(d0<6)continue;const Q0=np[I[a]],Q1=np[I[b]];rs.push(Math.hypot(Q0[0]-Q1[0],Q0[1]-Q1[1])/d0)}
-  rs.sort((x,y)=>x-y);const sc=rs.length>=5?rs[rs.length>>1]:Math.hypot(T.a,T.b);TRK.s=clamp(TRK.s*clamp(sc,0.85,1.18),0.12,8);TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}else{TRK.pts=[];TRK.bad++}
- if(TRK.pts.length<22){const rad=Math.max(14,Math.min(TRK.w,TRK.h)*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
- TRK.prev=P;const out=TRK.ax<-TRK.w*0.15||TRK.ax>TRK.w*1.15||TRK.ay<-TRK.h*0.15||TRK.ay>TRK.h*1.15;
- if(TRK.bad>45||out){trkLose();return}
- // acompanhando bem: atualiza a direção no espaço e, de vez em quando, o recorte da textura (para reencontrar mesmo de outro ângulo)
- if(TRK.tpl&&TRK.nf%8===4&&TRK.ax>16&&TRK.ay>16&&TRK.ax<TRK.w-17&&TRK.ay<TRK.h-17&&Math.abs(TRK.rot||0)<0.25){const sr=clamp(TRK.s,0.5,2);let b=-1,bx=TRK.ax,by=TRK.ay;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const v=trkNCC(P[0],TRK.tpl.p,TRK.ax+dx,TRK.ay+dy,sr);if(v>b){b=v;bx=TRK.ax+dx;by=TRK.ay+dy}}if(b>0.85){TRK.ax+=(bx-TRK.ax)*0.35;TRK.ay+=(by-TRK.ay)*0.35}}
- TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k)||TRK.dir;if((TRK.nf=(TRK.nf||0)+1)%30===0&&TRK.pts.length>=12&&TRK.ax>14&&TRK.ay>14&&TRK.ax<TRK.w-15&&TRK.ay<TRK.h-15)TRK.tpl2={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:TRK.s}}
+ const q0=trkScreenOf(TRK.dir,Bv),pred=q0&&q0.z>0.2?[q0.x/TRK.k,q0.y/TRK.k]:[TRK.ax,TRK.ay],sx0=pred[0]-TRK.ax,sy0=pred[1]-TRK.ay;
+ const op=[],np=[];if(TRK.prev&&TRK.prev[0].w===P[0].w)for(const p of TRK.pts){const q=trkLK(TRK.prev,P,p[0],p[1],sx0,sy0);if(q&&q[0]>3&&q[1]>3&&q[0]<TRK.w-4&&q[1]<TRK.h-4){op.push(p);np.push(q)}}
+ const T=op.length>=6?trkSim(op,np):null;let ok=false;
+ if(T&&T.inl.length>=6&&T.inl.length>=op.length*0.5){const ax=TRK.ax-T.pcx,ay=TRK.ay-T.pcy,mx=T.a*ax-T.b*ay+T.qcx,my=T.b*ax+T.a*ay+T.qcy,ex=mx-pred[0],ey=my-pred[1],lim=Math.max(8,mn*0.12);
+  if(Math.hypot(ex,ey)<lim){ok=true;const gn=clamp((T.inl.length-4)/8,0.4,1);TRK.ax=pred[0]+gn*ex;TRK.ay=pred[1]+gn*ey}}
+ if(ok){if(RA.B){const r1=rollOf(RA.B);let dr=r1-(TRK.roll0??r1);dr=Math.atan2(Math.sin(dr),Math.cos(dr));TRK.roll0=r1;let th=Math.atan2(T.b,T.a)-dr;th=Math.atan2(Math.sin(th),Math.cos(th));
+   const look=Math.max(0.35,Math.sin(Math.max(0,-Math.asin(clamp(RA.B.f[2],-1,1)))));if(Math.abs(th)<0.12&&T.inl.length>=10)TRK.rot=(TRK.rot||0)+th/look}
+  if(T.inl.length>=10){const I=T.inl,rs=[];for(let a=0;a<I.length&&rs.length<120;a++)for(let b=a+1;b<I.length&&rs.length<120;b+=1+(a%3)){const P0=op[I[a]],P1=op[I[b]],d0=Math.hypot(P0[0]-P1[0],P0[1]-P1[1]);if(d0<6)continue;const Q0=np[I[a]],Q1=np[I[b]];rs.push(Math.hypot(Q0[0]-Q1[0],Q0[1]-Q1[1])/d0)}
+   rs.sort((x,y)=>x-y);if(rs.length>=8)TRK.s=clamp(TRK.s*clamp(rs[rs.length>>1],0.965,1.04),0.15,6)}
+  TRK.pts=T.inl.map(i=>np[i]);TRK.bad=0}
+ else{TRK.ax=pred[0];TRK.ay=pred[1];TRK.pts=[];TRK.bad++}
+ const inside=TRK.ax>4&&TRK.ay>4&&TRK.ax<TRK.w-5&&TRK.ay<TRK.h-5;
+ if(inside&&TRK.pts.length<22&&(TRK.bad<3||TRK.nf%3===0)){const rad=Math.max(14,mn*0.22*Math.min(1.6,Math.max(0.5,TRK.s)));TRK.pts=TRK.pts.concat(trkFind(P[0],TRK.ax,TRK.ay,rad,40-TRK.pts.length,TRK.pts))}
+ TRK.prev=P;const out=TRK.ax<-TRK.w*0.1||TRK.ax>TRK.w*1.1||TRK.ay<-TRK.h*0.1||TRK.ay>TRK.h*1.1||(q0&&q0.z<0.2);
+ if(out){TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k,Bv)||TRK.dir;trkLose();return}
+ // acompanhando bem: corrige de leve pelo recorte original (só se o recorte for bem parecido)
+ if(ok&&TRK.tpl&&TRK.nf%8===4&&TRK.ax>16&&TRK.ay>16&&TRK.ax<TRK.w-17&&TRK.ay<TRK.h-17&&Math.abs(TRK.rot||0)<0.25){const sr=clamp(TRK.s,0.5,2);let b=-1,bx=TRK.ax,by=TRK.ay;for(let dy=-10;dy<=10;dy++)for(let dx=-10;dx<=10;dx++){const v=trkNCC(P[0],TRK.tpl.p,TRK.ax+dx,TRK.ay+dy,sr);if(v>b){b=v;bx=TRK.ax+dx;by=TRK.ay+dy}}if(b>0.88){TRK.ax+=(bx-TRK.ax)*0.5;TRK.ay+=(by-TRK.ay)*0.5}}
+ TRK.dir=trkDirOf(TRK.ax*TRK.k,TRK.ay*TRK.k,Bv)||TRK.dir;if((TRK.nf=(TRK.nf||0)+1)%30===0&&ok&&TRK.pts.length>=12&&TRK.ax>14&&TRK.ay>14&&TRK.ax<TRK.w-15&&TRK.ay<TRK.h-15)TRK.tpl2={p:trkPatch(P[0],TRK.ax,TRK.ay,1),s:TRK.s}}
 // filtro "One Euro" (suaviza o tremido sem atrasar o movimento)
 function oneEuro(minCut,beta,dCut=1){let x=null,dx=0,t0=0;const a=(c,dt)=>1/(1+1/(2*Math.PI*c*dt));return(v,t)=>{if(x==null||!isFinite(x)){x=v;t0=t;dx=0;return v}const dt=Math.max(1e-3,(t-t0)/1000);t0=t;dx+=a(dCut,dt)*((v-x)/dt-dx);x+=a(minCut+beta*Math.abs(dx),dt)*(v-x);return x}}
-function trkFilters(){TRK.F={x:oneEuro(1.4,0.035),y:oneEuro(1.4,0.035),s:oneEuro(0.8,0.6),da:oneEuro(1,0.8),de:oneEuro(0.9,0.6),ro:oneEuro(1.2,0.8)}}
+function trkFilters(){TRK.F={dx:oneEuro(1.2,25),dy:oneEuro(1.2,25),dz:oneEuro(1.2,25),x:oneEuro(1.4,0.035),y:oneEuro(1.4,0.035),s:oneEuro(0.8,0.6),da:oneEuro(1,0.8),de:oneEuro(0.9,0.6),ro:oneEuro(1.2,0.8)}}
 const rollOf=B=>Math.atan2(B.r[2],B.u[2]);
 // --- o ponto fixado continua valendo fora da imagem ---
 // direção do ponto no espaço (pelos sensores) e recorte da textura em volta dele, para reencontrá-lo quando a câmera voltar
 const TRK_FP=()=>Hh*0.95;
-function trkDirOf(sx,sy){const B=RA.B;if(!B)return null;const F=TRK_FP(),x=(sx-W/2)/F,y=(sy-Hh/2)/F;return nrm([B.f[0]+x*B.r[0]-y*B.u[0],B.f[1]+x*B.r[1]-y*B.u[1],B.f[2]+x*B.r[2]-y*B.u[2]])}
-function trkScreenOf(d){const B=RA.B;if(!B||!d)return null;const z=dot(d,B.f),F=TRK_FP();return{z,x:W/2+dot(d,B.r)/Math.max(z,1e-3)*F,y:Hh/2-dot(d,B.u)/Math.max(z,1e-3)*F,rx:dot(d,B.r),ry:-dot(d,B.u)}}
+const TRK_LAT=80;function raBAt(ms){const H=RA.H;if(!H||!H.length)return RA.B;const t=performance.now()-ms;for(let i=H.length-1;i>=0;i--)if(H[i].t<=t)return H[i].B;return H[0].B}
+function trkDirOf(sx,sy,B=RA.B){if(!B)return null;const F=TRK_FP(),x=(sx-W/2)/F,y=(sy-Hh/2)/F;return nrm([B.f[0]+x*B.r[0]-y*B.u[0],B.f[1]+x*B.r[1]-y*B.u[1],B.f[2]+x*B.r[2]-y*B.u[2]])}
+function trkScreenOf(d,B=RA.B){if(!B||!d)return null;const z=dot(d,B.f),F=TRK_FP();return{z,x:W/2+dot(d,B.r)/Math.max(z,1e-3)*F,y:Hh/2-dot(d,B.u)/Math.max(z,1e-3)*F,rx:dot(d,B.r),ry:-dot(d,B.u)}}
 function trkPatch(I,cx,cy,sc){const R2=12,o=new Float32Array((2*R2+1)**2);let k=0,m=0;for(let j=-R2;j<=R2;j++)for(let i=-R2;i<=R2;i++){const v=trkS(I,cx+i*sc,cy+j*sc);o[k++]=v;m+=v}m/=o.length;let q=0;for(let i=0;i<o.length;i++){o[i]-=m;q+=o[i]*o[i]}q=Math.sqrt(q)||1;for(let i=0;i<o.length;i++)o[i]/=q;return o}
 function trkNCC(I,t,cx,cy,sc){const p=trkPatch(I,cx,cy,sc);let s2=0;for(let i=0;i<t.length;i++)s2+=t[i]*p[i];return s2}
 // procura o recorte guardado perto de onde os sensores dizem que o ponto está
-function trkReloc(I,px,py){let best=-1,bx=0,by=0;const cand=[TRK.tpl2,TRK.tpl].filter(Boolean),rad=Math.round(Math.min(I.w,I.h)*0.28);
- const t=cand[0];let bs=1;for(const sc of[1,0.8,1.25]){const sr=clamp(sc*(t.s?TRK.s/t.s:1),0.5,2);for(let y=py-rad;y<=py+rad;y+=3)for(let x=px-rad;x<=px+rad;x+=3){if(x<14||y<14||x>I.w-15||y>I.h-15)continue;const v=trkNCC(I,t.p,x,y,sr);if(v>best){best=v;bx=x;by=y;bs=sr}}}
- if(best<0.72)return null;for(let r=0;r<2;r++){let b2=best,nx=bx,ny=by;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const v=trkNCC(I,t.p,bx+dx,by+dy,bs);if(v>b2){b2=v;nx=bx+dx;ny=by+dy}}bx=nx;by=ny}return[bx,by]}
+function trkReloc(I,px,py,rad){const cand=[TRK.tpl,TRK.tpl2].filter(Boolean);rad=rad||Math.round(Math.min(I.w,I.h)*0.1);
+ for(const t of cand){let best=-1,bx=0,by=0,bs=1;for(const sc of[1,0.85,1.18]){const sr=clamp(sc*(t.s?TRK.s/t.s:1),0.5,2);for(let y=py-rad;y<=py+rad;y+=2)for(let x=px-rad;x<=px+rad;x+=2){if(x<14||y<14||x>I.w-15||y>I.h-15)continue;const v=trkNCC(I,t.p,x,y,sr);if(v>best){best=v;bx=x;by=y;bs=sr}}}
+  if(best<0.82)continue;for(let r=0;r<2;r++){let b2=best,nx=bx,ny=by;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const v=trkNCC(I,t.p,bx+dx,by+dy,bs);if(v>b2){b2=v;nx=bx+dx;ny=by+dy}}bx=nx;by=ny;best=b2}return[bx,by]}return null}
 function trkLose(){TRK.lost=true;TRK.pts=[];TRK.bad=0;toast("O ponto ficou fora da imagem, mas continua fixado lá. Siga a seta e volte a apontar para ele.")}
 // coloca o ponto do modelo onde o rastreador está e aplica a escala (chegar perto aumenta)
 function raFixCam(V){if(TRK.fixed&&TRK.F&&RA.B&&RA.B0){const t=performance.now(),el=q=>Math.asin(clamp(q.f[2],-1,1)),B=RA.B,A=RA.B0;let ro=rollOf(B)-rollOf(A);ro=Math.atan2(Math.sin(ro),Math.cos(ro));
   const ang={da:TRK.F.da(TRK.rot||0,t),de:TRK.F.de(el(A)-el(B),t),ro:TRK.F.ro(ro,t)},W1=raOrbit(V,true,ang);if(TRK.lost&&TRK.behind)return Object.assign({},W1,{f:W1.f.map(x=>-x),r:W1.r.map(x=>-x)});
-  const fx=TRK.F.x(TRK.ax*TRK.k,t),fy=TRK.F.y(TRK.ay*TRK.k,t),sc=TRK.F.s(TRK.s,t),dx=fx-W/2,dy=fy-Hh/2,Ff=W1.Ff*sc;
+  let fx,fy;const dq=TRK.dir&&trkScreenOf(nrm([TRK.F.dx(TRK.dir[0],t),TRK.F.dy(TRK.dir[1],t),TRK.F.dz(TRK.dir[2],t)]),raBAt(TRK_LAT));if(dq&&dq.z>0.05){fx=dq.x;fy=dq.y}else{fx=TRK.F.x(TRK.ax*TRK.k,t);fy=TRK.F.y(TRK.ay*TRK.k,t)}const sc=TRK.F.s(TRK.s,t),dx=fx-W/2,dy=fy-Hh/2,Ff=W1.Ff*sc;
   const f2=nrm([W1.f[0]-dx/Ff*W1.r[0]+dy/Ff*W1.u[0],W1.f[1]-dx/Ff*W1.r[1]+dy/Ff*W1.u[1],W1.f[2]-dx/Ff*W1.r[2]+dy/Ff*W1.u[2]]),k=dot(W1.r,f2),r2=nrm([W1.r[0]-k*f2[0],W1.r[1]-k*f2[1],W1.r[2]-k*f2[2]]),u2=cross(r2,f2);
   return Object.assign({},W1,{f:f2,r:r2,u:u2,Ff})}
  const W0=raOrbit(V);if(!TRK.fixed&&TRK.px==null)return W0;if(TRK.fixed&&TRK.lost&&TRK.behind)return Object.assign({},W0,{f:W0.f.map(x=>-x),r:W0.r.map(x=>-x)});const fx=TRK.fixed?TRK.ax*TRK.k:TRK.px,fy=TRK.fixed?TRK.ay*TRK.k:TRK.py,dx=fx-W/2,dy=fy-Hh/2,Ff=W0.Ff*(TRK.fixed?TRK.s:1);
